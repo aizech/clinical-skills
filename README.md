@@ -64,7 +64,7 @@ See each skill's **Related Skills** section for the full dependency map.
 <!-- SKILLS:START -->
 | Skill | Description |
 |-------|-------------|
-| [ai-detection-pipeline](skills/ai-assistants/ai-detection-pipeline/) | Integrate AI detection into PACS workflow. Also use when setting up, configuring, or optimizing AI detection systems... |
+| [ai-detection-pipeline](skills/ai-assistants/ai-detection-pipeline/) | Integrate AI detection into PACS workflow. Also use when setting up, configuring, or optimizing AI detection or triage... |
 | [ai-quality-review](skills/ai-assistants/ai-quality-review/) | QA AI outputs, detect false positives/negatives, and validate AI results. Also use when evaluating AI system... |
 | [ai-report-assist](skills/ai-assistants/ai-report-assist/) | Guidance for AI-assisted structured reporting tools. Also use when the user mentions AI reporting, automated... |
 | [care-gap-closure](skills/workflow-coordination/care-gap-closure/) | Ensure recommended imaging is completed and close care gaps in radiology. Also use when optimizing imaging completion... |
@@ -76,7 +76,7 @@ See each skill's **Related Skills** section for the full dependency map.
 | [image-quality-audit](skills/analytics-quality/image-quality-audit/) | Assesses medical image quality against clinical standards and identifies optimization opportunities. Use when user... |
 | [imaging-referral](skills/workflow-coordination/imaging-referral/) | Create, optimize, and manage imaging referrals between providers. Also use when the user needs to improve referral... |
 | [imaging-study-review](skills/clinical-documentation/imaging-study-review/) | Performs comprehensive review of imaging studies for clinical, QA, tumor board, or comparison purposes. Use when user... |
-| [llm-radiology-use](skills/ai-assistants/llm-radiology-use/) | Use LLM APIs for radiology tasks. Also use when integrating medical LLMs (MedPaLM, MedLM, Google Health, Amazon... |
+| [llm-radiology-use](skills/ai-assistants/llm-radiology-use/) | Use LLMs for radiology tasks. Also use when choosing or integrating medical LLMs and health AI services (MedGemma,... |
 | [modality-detection](skills/core/modality-detection/) | Auto-detect imaging modality (CT, MRI, X-ray, US, etc.) from user input, DICOM file headers, or file analysis. Also use... |
 | [model-validation](skills/dataset/model-validation/) | Designs and executes validation studies for radiology AI models to ensure clinical reliability and regulatory... |
 | [pacs-workflow](skills/platform-integration/pacs-workflow/) | Query PACS, retrieve studies, manage worklists, and integrate with PACS workflows. Also use when the user needs to... |
