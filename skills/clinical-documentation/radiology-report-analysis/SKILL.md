@@ -153,7 +153,12 @@ def extract_anatomy(text):
 
 ## Critical Findings Detection
 
+Read the report in context; the code below is a pre-filter, not a decision. A negated finding
+("No pneumothorax") is not critical. If a statement is ambiguous, flag it for the radiologist.
+
 ```python
+import re
+
 CRITICAL_FINDINGS = {
     'pneumothorax': {'severity': 'critical', 'urgency': 'STAT'},
     'tension pneumothorax': {'severity': 'critical', 'urgency': 'STAT'},
@@ -164,6 +169,8 @@ CRITICAL_FINDINGS = {
     'bowel obstruction': {'severity': 'urgent', 'urgency': 'within_hours'},
     'bowel perforation': {'severity': 'critical', 'urgency': 'STAT'},
     'intracranial hemorrhage': {'severity': 'critical', 'urgency': 'STAT'},
+    'subdural hematoma': {'severity': 'critical', 'urgency': 'STAT'},
+    'midline shift': {'severity': 'critical', 'urgency': 'STAT'},
     'stroke': {'severity': 'critical', 'urgency': 'STAT'},
     'brain herniation': {'severity': 'critical', 'urgency': 'STAT'},
     'fracture': {'severity': 'routine', 'urgency': 'standard'},
@@ -171,18 +178,34 @@ CRITICAL_FINDINGS = {
     'metastasis': {'severity': 'urgent', 'urgency': 'within_days'}
 }
 
+# Negation ends at the sentence, at a contrasting word, or where a new finding is described
+CLAUSE_BREAK = (r'[.;\n]+(?:\s|$)|\b(?:but|however|although|except|with)\b'
+                r'|,\s*(?=(?:new|large|small|moderate|tiny|acute|left|right|there is)\b)')
+NEGATED_BEFORE = r'\b(?:no|without|negative for|absence of|free of)\b'
+NEGATED_AFTER = r'\s*(?:is |are |was |were |has been |have been )?(?:not (?:seen|identified|present)|excluded|ruled out|absent)\b'
+NOT_A_NEGATION = (r'\b(?:not|cannot) (?:be |been )?(?:exclude|excluded|rule out|ruled out)\b'
+                  r'|\bno (?:\w+ )?(?:change|increase|decrease|improvement) in\b')
+
+def is_affirmed(clause, match):
+    if re.search(NOT_A_NEGATION, clause):
+        return True
+    return not (re.search(NEGATED_BEFORE, clause[:match.start()])
+                or re.match(NEGATED_AFTER, clause[match.end():]))
+
 def detect_critical_findings(text):
-    text_lower = text.lower()
+    clauses = re.split(CLAUSE_BREAK, text.lower())
     critical = []
-    
+
     for finding, info in CRITICAL_FINDINGS.items():
-        if finding in text_lower:
+        mentions = [(clause, match) for clause in clauses
+                    for match in re.finditer(rf'\b{finding}s?\b', clause)]
+        if any(is_affirmed(clause, match) for clause, match in mentions):
             critical.append({
                 'finding': finding,
                 'severity': info['severity'],
                 'urgency': info['urgency']
             })
-    
+
     return critical
 ```
 

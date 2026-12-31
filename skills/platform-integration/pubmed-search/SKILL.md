@@ -30,19 +30,21 @@ https://eutils.ncbi.nlm.nih.gov/entrez/eutils/
 ### Basic Search
 
 ```python
+from datetime import date
+
 import requests
-from urllib.parse import urlencode
 
 BASE_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 
-def pubmed_search(query, max_results=20, date_filter=None):
+def pubmed_search(query, max_results=20, min_year=None, max_year=None):
     """
     Search PubMed for articles.
     
     Args:
         query: Search terms (use [MeSH] for controlled vocabulary)
         max_results: Maximum number of results
-        date_filter: Optional date restriction (e.g., "2020:2026")
+        min_year: Optional first publication year
+        max_year: Optional last publication year (default: this year)
     """
     params = {
         "db": "pubmed",
@@ -52,9 +54,10 @@ def pubmed_search(query, max_results=20, date_filter=None):
         "sort": "relevance"
     }
     
-    if date_filter:
+    if min_year:
         params["datetype"] = "pdat"
-        params["reldate"] = date_filter
+        params["mindate"] = min_year
+        params["maxdate"] = max_year or date.today().year
     
     response = requests.get(f"{BASE_URL}/esearch.fcgi", params=params)
     return response.json()
@@ -81,28 +84,28 @@ def pubmed_search(query, max_results=20, date_filter=None):
 def search_ct_studies(topic, years=5):
     return pubmed_search(
         f"({topic}) AND (CT[tiab] OR 'computed tomography'[tiab])",
-        date_filter=f"{years}[dp]"
+        min_year=date.today().year - years
     )
 
 # MRI Studies  
 def search_mri_studies(topic, years=5):
     return pubmed_search(
         f"({topic}) AND (MRI[tiab] OR 'magnetic resonance'[tiab])",
-        date_filter=f"{years}[dp]"
+        min_year=date.today().year - years
     )
 
 # X-ray Studies
 def search_xray_studies(topic, years=5):
     return pubmed_search(
         f"({topic}) AND (X-ray[tiab] OR 'radiograph'[tiab])",
-        date_filter=f"{years}[dp]"
+        min_year=date.today().year - years
     )
 
 # Ultrasound
 def search_ultrasound_studies(topic, years=5):
     return pubmed_search(
         f"({topic}) AND (ultrasound[tiab] OR 'sonography'[tiab])",
-        date_filter=f"{years}[dp]"
+        min_year=date.today().year - years
     )
 ```
 

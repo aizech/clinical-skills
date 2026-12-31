@@ -5,6 +5,26 @@ All notable changes to clinical-skills are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Guideline region setting (US, DE, EU) in `radiology-context`, used by the screening and guideline skills
+- German (G-BA) and European (ECIBC) screening rules, and EU-TIRADS
+- Regression tests for the Python examples and safety rules in skills
+
+### Changed
+- Lung-RADS updated to v2026 and BI-RADS to v2025
+- Incidental (Fleischner 2017) and screening (Lung-RADS) nodule follow-up are now separate
+- US mammography interval follows USPSTF (every 2 years)
+- Contrast CT instructions no longer ask all patients to fast
+
+### Fixed
+- Negated findings no longer trigger critical alerts
+- "Without contrast" is no longer detected as contrast
+- AI findings and normal reports are never accepted without radiologist review
+- Concordance calculation, DICOMweb study filters and PubMed date filters
+- Marketplace manifest and validation scripts find skills in category folders
+
 ## [1.0.2] - 2026-06-21
 
 ### Fixed

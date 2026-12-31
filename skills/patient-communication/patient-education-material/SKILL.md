@@ -22,6 +22,10 @@ Information about findings diagnosed on imaging.
 
 ### CT with Contrast Preparation
 
+Fasting is not routinely needed before IV contrast (ACR Manual on Contrast Media; ESUR guidelines).
+Metformin is stopped only for some patients, mainly with eGFR below 30 or acute kidney injury. Use the
+site's protocol if it differs. Sedation and some abdominal protocols have their own fasting rules.
+
 ```markdown
 # CT SCAN WITH CONTRAST
 ## What to Expect and How to Prepare
@@ -42,9 +46,9 @@ structures show up better on the images. The contrast is:
 
 BEFORE YOUR APPOINTMENT
 -----------------------
-4 hours before: Stop eating solid food (clear liquids OK)
-2 hours before: Stop drinking anything
-Medications: Take your regular medications with small sips of water
+Food and drink: Eat and drink normally, unless we tell you otherwise
+Sedation: If you will have sedation, follow the separate fasting instructions
+Medications: Take your regular medications as usual, unless we tell you otherwise
 
 Tell us BEFORE if you:
 - Have ever had a reaction to CT contrast (X-ray dye)
@@ -310,14 +314,14 @@ Create a simple preparation card for CT with contrast
 ```markdown
 CT WITH CONTRAST - PREP CHECKLIST
 
-☐ 4 hours before: Stop solid food
-☐ 2 hours before: Stop all drinks
-☐ Take regular medications (except metformin - ask your doctor)
+☐ Eat and drink normally, unless we tell you otherwise
+☐ Having sedation? Follow the separate fasting instructions
+☐ Take your regular medications, unless we tell you otherwise
 
 ☐ Tell us if you:
   ☐ Have had contrast before and had a reaction
   ☐ Have kidney problems
-  ☐ Have diabetes
+  ☐ Take metformin for diabetes
   ☐ Are pregnant
 
 WHAT TO EXPECT:

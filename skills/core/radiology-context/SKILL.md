@@ -66,6 +66,7 @@ Alternative locations checked in order:
     "notification_email": "radiology@example.com"
   },
   "preferences": {
+    "guideline_region": "US|DE|EU",
     "timezone": "America/New_York",
     "date_format": "YYYY-MM-DD",
     "units": "metric"
@@ -92,7 +93,8 @@ Initialize radiology context with:
 3. Ask for modalities used
 4. Ask for EHR type (optional)
 5. Ask for AI tools (optional)
-6. Create context file
+6. Ask for the guideline region (US, DE or EU)
+7. Create context file
 
 ### Update Context
 
@@ -111,6 +113,7 @@ Update radiology context:
 - `set ehr <type> <url>`
 - `add ai <ai_tool>`
 - `update workflow <setting> <value>`
+- `set region <US|DE|EU>`
 
 ### Display Context
 
@@ -295,6 +298,11 @@ Supported AI platforms:
   }
 }
 ```
+
+## Guideline Region
+
+`preferences.guideline_region` selects the clinical guidelines other skills apply, such as USPSTF
+(US) or G-BA (DE) for screening. Do not guess it from language or timezone. If it is missing, ask.
 
 ## Error Handling
 

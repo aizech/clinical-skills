@@ -158,23 +158,24 @@ Determine if contrast is used:
 
 ```python
 def detect_contrast(text):
+    import re
+
     text_upper = text.upper()
-    
-    # Positive indicators
-    contrast_keywords = ['CONTRAST', 'IV CONTRAST', 'WITH CONTRAST', 'GASTRIN', 'GADOLINIUM', 
-                         'IODINATED', 'ENHANCEMENT', 'ANGIOGRAPHY', 'ARTERIAL PHASE']
-    
-    # Negative indicators  
-    no_contrast_keywords = ['WITHOUT CONTRAST', 'NON-CONTRAST', 'UNENHANCED', 'PLAIN']
-    
-    for kw in contrast_keywords:
-        if kw in text_upper:
-            return 'Yes'
-    
-    for kw in no_contrast_keywords:
-        if kw in text_upper:
-            return 'No'
-    
+    agent = r'(?:IV |ORAL )?(?:CONTRAST|GADOLINIUM|ENHANCEMENT)'
+
+    # "with and without contrast" means contrast was given
+    if re.search(r'\bWITH(?:OUT)? AND WITH(?:OUT)?\b', text_upper):
+        return 'Yes'
+
+    # Check negative indicators first: "WITHOUT CONTRAST" also contains "CONTRAST"
+    if re.search(rf'\b(?:WITHOUT|W/O|NO) {agent}|\bNON[- ]?CONTRAST|\bUNENHANCED\b|\bPLAIN\b', text_upper):
+        return 'No'
+
+    contrast_keywords = ['CONTRAST', 'GASTROGRAFIN', 'GADOLINIUM', 'IODINATED',
+                         'ENHANCEMENT', 'ANGIOGRAPHY', 'ARTERIAL PHASE']
+    if any(kw in text_upper for kw in contrast_keywords):
+        return 'Yes'
+
     return None  # Unknown
 ```
 

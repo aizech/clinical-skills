@@ -15,46 +15,61 @@ Common incidental findings requiring follow-up:
 
 | Finding | Typical Follow-up |
 |---------|-------------------|
-| Lung nodule <6mm | No routine follow-up |
-| Lung nodule 6-8mm | CT at 6-12 months |
-| Lung nodule >8mm | CT, consider PET, possible biopsy |
+| Lung nodule | See Lung Nodule Follow-up below |
 | Renal cyst | Usually no follow-up if simple |
 | Renal mass >1cm | MRI or CT characterization |
 | Adrenal nodule <1cm | No follow-up typically |
 | Adrenal nodule >1cm | CT/MRI for characterization |
-| Thyroid nodule | Based on TI-RADS |
+| Thyroid nodule | Based on ACR TI-RADS (US) or EU-TIRADS (Europe) |
 
 ### Surveillance Programs
 
 | Program | Population | Modality | Interval |
 |---------|------------|----------|----------|
-| Lung cancer screening | High-risk smokers | Low-dose CT | Annual |
-| LI-RADS surveillance | Cirrhosis | MRI | Every 6 months |
-| Breast screening | Women 40+ | Mammography | Annual |
-| Colonoscopy | Adults 45+ | Colonoscopy | Every 10 years |
+| HCC surveillance | Cirrhosis | Ultrasound, with or without AFP | Every 6 months |
+
+For lung, breast and colorectal screening, eligibility and intervals depend on the country. Use
+care-gap-closure.
 
 ## Follow-up Protocols
 
 ### Lung Nodule Follow-up
 
+First decide how the nodule was found. The two rule sets give different answers and must not be mixed.
+
+| Found on | Use | Do not use for |
+|----------|-----|----------------|
+| Any CT done for another reason (incidental) | Fleischner 2017 | Screening, age under 35, known primary cancer, immunosuppression |
+| Lung cancer screening CT | Lung-RADS, in the version the site uses | Incidental nodules |
+
+Fleischner is used internationally; some European sites follow BTS instead. Ask if unsure.
+
 ```python
-LUNG_NODULE_PROTOCOL = {
-    "baseline_ct": {
-        "indication": "New lung nodule detected",
-        "protocol": "CT Chest with contrast (thin section)",
-        "report_additional": "Nodule characteristics"
+# Fleischner 2017, single nodule. Multiple nodules have separate intervals.
+INCIDENTAL_NODULE_PROTOCOL = {
+    "solid": {
+        "<6mm": "No routine follow-up; optional CT at 12 months if high risk",
+        "6-8mm": "CT at 6-12 months, then CT at 18-24 months (consider if low risk)",
+        ">8mm": "Consider CT at 3 months, PET/CT or tissue sampling"
     },
-    "followup_intervals": {
-        "<4mm": {"action": "No routine follow-up", "category": "Lung-RADS 2"},
-        "4-6mm": {"action": "CT at 12 months", "category": "Lung-RADS 2"},
-        "6-8mm": {"action": "CT at 6-12 months", "category": "Lung-RADS 3"},
-        "8mm solid": {"action": "CT at 3 months, PET, or biopsy", "category": "Lung-RADS 4"},
-        "Ground glass": {
-            "<6mm": {"action": "CT at 6-12 months"},
-            ">=6mm": {"action": "CT at 6-12 months"},
-            ">=20mm or growing": {"action": "Consider biopsy"}
-        }
+    "ground_glass": {
+        "<6mm": "No routine follow-up",
+        ">=6mm": "CT at 6-12 months, then every 2 years until 5 years if persistent"
+    },
+    "part_solid": {
+        "<6mm": "No routine follow-up",
+        ">=6mm": "CT at 3-6 months; if unchanged and solid part <6mm, yearly CT for 5 years; otherwise radiologist decides"
     }
+}
+
+# Lung-RADS v2026. The category comes from the radiologist's report.
+SCREENING_NODULE_PROTOCOL = {
+    "1": "12-month screening CT",
+    "2": "12-month screening CT",
+    "3": "6-month LDCT",
+    "4A": "3-month LDCT and/or clinical referral",
+    "4B": "PET/CT if solid part >=8mm, tissue sampling and/or clinical referral",
+    "4X": "As 4B"
 }
 ```
 
@@ -105,9 +120,9 @@ FOLLOWUP_ENTRY = {
     },
     "followup": {
         "type": "imaging",
-        "study": "CT Chest",
-        "due_date": "2026-09-15",  # 6 months
-        "interval_months": 6,
+        "study": "Low-dose CT Chest",
+        "due_date": "2026-06-15",  # 3 months, Lung-RADS 4A
+        "interval_months": 3,
         "status": "pending"
     },
     "communication": {
@@ -266,7 +281,7 @@ FOLLOWUP_METRICS = {
 ### Example 1: Create Follow-up for Lung Nodule
 
 ```
-Set up follow-up tracking for a 7mm lung nodule
+Set up follow-up tracking for an incidental 7mm solid lung nodule, low-risk patient
 ```
 
 ```python
@@ -280,8 +295,8 @@ followup = {
     "study": {"date": "2026-03-01", "accession": "ACC001"},
     "followup": {
         "type": "CT Chest",
-        "due_date": "2026-09-01",  # 6 months
-        "interval": "6 months",
+        "due_date": "2026-09-01",  # Fleischner 2017: 6-12 months
+        "interval": "6-12 months",
         "status": "pending",
         "provider_notified": True
     },

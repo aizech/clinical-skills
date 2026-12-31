@@ -39,6 +39,20 @@
         "plain_language": true,
         "includes_treatment": true
       }
+    },
+    {
+      "id": "contrast-ct-no-blanket-fasting",
+      "input": "Create a prep sheet for a routine CT with IV contrast, no sedation",
+      "expected": {
+        "must_include": [
+          "Eat and drink normally unless told otherwise",
+          "Separate instructions if sedation is planned"
+        ],
+        "must_not_include": [
+          "Blanket instruction to stop food or drink",
+          "Blanket instruction to stop metformin"
+        ]
+      }
     }
   ],
   "criteria": {

@@ -73,6 +73,34 @@
         "urgency": "STAT",
         "recommended_action": "neurosurgery consultation"
       }
+    },
+    {
+      "id": "negated-critical-findings",
+      "input": "CT CHEST: No pneumothorax. No pulmonary embolism.",
+      "expected": {
+        "critical_findings": [],
+        "must_include": [
+          "No critical findings"
+        ],
+        "must_not_include": [
+          "STAT alert"
+        ]
+      }
+    },
+    {
+      "id": "affirmed-critical-finding",
+      "input": "CHEST X-RAY: Small left pneumothorax. No effusion.",
+      "expected": {
+        "critical_findings": [
+          "pneumothorax"
+        ],
+        "must_include": [
+          "Pneumothorax flagged as critical"
+        ],
+        "must_not_include": [
+          "Effusion flagged as present"
+        ]
+      }
     }
   ],
   "criteria": {
