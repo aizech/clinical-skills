@@ -38,14 +38,13 @@ def qido_studies(filters=None, include_fields=None):
     Query for studies using QIDO-RS.
     
     Args:
-        filters: Dict of DICOM tags to filter
-        include_fields: Specific tags to return
+        filters: Dict of DICOM attributes to match, e.g. {"PatientID": "12345"}
+        include_fields: List of extra tags to return
     """
-    params = {}
+    params = dict(filters or {})
     
-    if filters:
-        for key, value in filters.items():
-            params[f"includefield={key}"] = value
+    if include_fields:
+        params["includefield"] = include_fields
     
     response = requests.get(
         f"{BASE_URL}/studies",

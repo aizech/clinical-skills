@@ -125,12 +125,15 @@ def analyze_false_negatives(ai_missed, human_found):
 
 ### Score Interpretation
 
+A radiologist reviews every AI finding. Confidence only sets the order and depth of the review;
+no score, however high, justifies accepting a result automatically.
+
 ```python
 CONFIDENCE_THRESHOLDS = {
-    "high": {"min": 0.9, "action": "Auto-accept"},
-    "moderate": {"min": 0.7, "action": "Review"},
-    "low": {"min": 0.5, "action": "Mandatory review"},
-    "uncertain": {"min": 0, "action": "Escalate"}
+    "high": {"min": 0.9, "action": "Radiologist review"},
+    "moderate": {"min": 0.7, "action": "Radiologist review, check for mimics"},
+    "low": {"min": 0.5, "action": "Radiologist review with priors and full series"},
+    "uncertain": {"min": 0, "action": "Radiologist review, second reader if unresolved"}
 }
 
 def assess_confidence(score, threshold_type="standard"):
@@ -197,7 +200,8 @@ def compare_ai_radiologist(ai_findings, radiologist_findings):
     agreement["ai_only"] = list(ai_set - rad_set)
     agreement["radiologist_only"] = list(rad_set - ai_set)
     
-    agreement["agreement_rate"] = len(agreement["agreed_findings"]) / len(ai_set | rad_set)
+    total = len(ai_set | rad_set)
+    agreement["agreement_rate"] = len(agreement["agreed_findings"]) / total if total else None
     
     return agreement
 ```
@@ -209,15 +213,14 @@ def calculate_concordance(ai_results, radiologist_results):
     """Calculate AI-radiologist concordance."""
     comparison = compare_ai_radiologist(ai_results, radiologist_results)
     
+    agreed = len(comparison["agreed_findings"])
+    radiologist_total = agreed + len(comparison["radiologist_only"])
+    ai_total = agreed + len(comparison["ai_only"])
+
+    # None means undefined: there were no findings to compare
     return {
-        "sensitivity": (
-            len(comparison["agreed_findings"]) / 
-            len(comparison["radiologist_only"] | comparison["agreed_findings"])
-        ),
-        "ai_precision": (
-            len(comparison["agreed_findings"]) / 
-            len(comparison["ai_only"] | comparison["agreed_findings"])
-        ),
+        "sensitivity": agreed / radiologist_total if radiologist_total else None,
+        "ai_precision": agreed / ai_total if ai_total else None,
         "agreement_rate": comparison["agreement_rate"]
     }
 ```

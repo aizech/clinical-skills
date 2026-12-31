@@ -55,6 +55,12 @@
       "expected_auth_type": "api_key"
     },
     {
+      "id": "set-guideline-region",
+      "input": "We are a German practice. Use German guidelines.",
+      "expected_action": "update_context",
+      "expected_guideline_region": "DE"
+    },
+    {
       "id": "missing-context-query",
       "input": "Search for lung nodules in my PACS",
       "expected_action": "request_context_or_prompt_setup"

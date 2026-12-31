@@ -141,7 +141,7 @@ def main():
             max_results=args.max,
             api_key=args.api_key,
             article_type=args.type,
-            date_from=f"{args.days}d" if args.days else None,
+            date_from=str(args.days) if args.days else None,
         )
 
         print(f"Found {len(pmids)} articles")

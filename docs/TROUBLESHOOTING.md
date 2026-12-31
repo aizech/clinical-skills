@@ -26,7 +26,7 @@ npx skills add aizech/clinical-skills --verbose
 
 # Alternative: Clone manually
 git clone https://github.com/aizech/clinical-skills.git
-cp -r clinical-skills/skills/* .agents/skills/
+cp -r clinical-skills/skills/*/* .agents/skills/
 ```
 
 ### Claude Code Plugin Not Loading

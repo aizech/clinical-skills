@@ -3,7 +3,8 @@
 # Validation script using official skills-ref library
 # https://github.com/agentskills/agentskills/tree/main/skills-ref
 
-SKILLS_DIR="skills"
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SKILLS_DIR="$REPO_ROOT/skills"
 SKILLS_REF_DIR="/tmp/agentskills/skills-ref"
 
 echo "🔍 Validating Skills Using Official skills-ref Library"
@@ -38,8 +39,8 @@ fi
 # Activate the virtual environment
 source "$SKILLS_REF_DIR/.venv/bin/activate"
 
-# Return to the original directory
-cd "$(dirname "$0")"
+# Return to the repository root
+cd "$REPO_ROOT"
 
 # Track results
 PASSED=0
@@ -50,7 +51,8 @@ echo "Running validation..."
 echo ""
 
 # Validate each skill
-for skill_dir in "$SKILLS_DIR"/*/; do
+while IFS= read -r skill_file; do
+    skill_dir=$(dirname "$skill_file")
     skill_name=$(basename "$skill_dir")
     printf "  %-30s" "$skill_name"
 
@@ -64,7 +66,12 @@ for skill_dir in "$SKILLS_DIR"/*/; do
         FAILED_SKILLS+=("$skill_name")
         echo "$output" | sed 's/^/    /'
     fi
-done
+done < <(find "$SKILLS_DIR" -type f -name SKILL.md | sort)
+
+if [ $((PASSED + FAILED)) -eq 0 ]; then
+    echo "Error: no SKILL.md files found in '$SKILLS_DIR'" >&2
+    exit 1
+fi
 
 echo ""
 echo "========================================================"

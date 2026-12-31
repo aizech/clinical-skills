@@ -250,13 +250,19 @@ def configure_auto_populate(settings):
 
 ## Optimization Strategies
 
+**Do not enable auto-signing or auto-acceptance, including for normal studies.** A radiologist
+reviews and signs every report. If a user asks for auto-signing, keep it off, say so, and offer
+faster review instead (pre-filled normals, worklist priority). Autonomous reporting is a regulatory
+and governance decision, not a configuration setting.
+
 ### High Volume Practice
 
 ```python
 HIGH_VOLUME_CONFIG = {
-    "auto_accept_normal": True,  # Accept normal AI reports
+    "auto_accept_normal": False,
     "auto_populate": True,
-    "require_review_abnormal": True,
+    "require_review_all": True,
+    "prioritize_abnormal": True,
     "batch_processing": True,
     "templates": "standardized"
 }
