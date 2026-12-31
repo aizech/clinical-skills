@@ -7,10 +7,25 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-SKILLS_DIR="skills"
+SKILLS_DIR="${1:-skills}"
 ISSUES=0
 WARNINGS=0
 PASSED=0
+
+if command -v jq &> /dev/null; then
+    is_valid_json() { jq empty "$1" 2>/dev/null; }
+elif command -v node &> /dev/null; then
+    is_valid_json() { node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$1" 2>/dev/null; }
+else
+    echo "Error: jq or node is required to validate evals.json files" >&2
+    exit 1
+fi
+
+mapfile -t SKILL_FILES < <(find "$SKILLS_DIR" -type f -name SKILL.md | sort)
+if [[ ${#SKILL_FILES[@]} -eq 0 ]]; then
+    echo "Error: no SKILL.md files found in '$SKILLS_DIR'" >&2
+    exit 1
+fi
 
 echo "🔍 Auditing Skills Against Agent Skills Specification"
 echo "======================================================"
@@ -26,19 +41,11 @@ echo ""
 # SKILL.md: under 500 lines
 # Optional dirs: references/, scripts/, assets/
 
-for skill_dir in "$SKILLS_DIR"/*/; do
+for skill_file in "${SKILL_FILES[@]}"; do
+    skill_dir=$(dirname "$skill_file")
     skill_name=$(basename "$skill_dir")
-    skill_file="$skill_dir/SKILL.md"
     skill_errors=()
     skill_warnings=()
-
-    # Check if SKILL.md exists
-    if [[ ! -f "$skill_file" ]]; then
-        echo -e "${RED}❌ $skill_name${NC}"
-        echo "   Missing SKILL.md"
-        ((ISSUES++))
-        continue
-    fi
 
     # Extract frontmatter
     frontmatter=$(sed -n '/^---$/,/^---$/p' "$skill_file" | head -n -1 | tail -n +2)
@@ -122,7 +129,7 @@ for skill_dir in "$SKILLS_DIR"/*/; do
         skill_warnings+=("Missing evals/evals.json (TDD requirement from CLAUDE.md)")
     else
         # Validate evals.json is valid JSON
-        if ! jq empty "$evals_file" 2>/dev/null; then
+        if ! is_valid_json "$evals_file"; then
             skill_errors+=("evals/evals.json is not valid JSON")
         fi
     fi

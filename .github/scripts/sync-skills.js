@@ -14,6 +14,13 @@ const MARKETPLACE_FILE = ".claude-plugin/marketplace.json";
 const README_FILE = "README.md";
 
 /**
+ * Read a text file with LF line endings (Windows checkouts may use CRLF)
+ */
+function readText(file) {
+  return fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+}
+
+/**
  * Parse YAML frontmatter from a SKILL.md file
  */
 function parseFrontmatter(content) {
@@ -43,33 +50,44 @@ function parseFrontmatter(content) {
 }
 
 /**
+ * Find skill directories at any depth, e.g. skills/{category}/{skill-name}
+ */
+function findSkillDirs(dir) {
+  if (fs.existsSync(path.posix.join(dir, "SKILL.md"))) return [dir];
+
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .flatMap((entry) => findSkillDirs(path.posix.join(dir, entry.name)));
+}
+
+/**
  * Get all skills with their metadata
  */
 function getSkillsWithMetadata() {
-  if (!fs.existsSync(SKILLS_DIR)) {
-    return [];
-  }
-
-  return fs
-    .readdirSync(SKILLS_DIR, { withFileTypes: true })
-    .filter((entry) => {
-      if (!entry.isDirectory()) return false;
-      const skillFile = path.join(SKILLS_DIR, entry.name, "SKILL.md");
-      return fs.existsSync(skillFile);
-    })
-    .map((entry) => {
-      const skillFile = path.join(SKILLS_DIR, entry.name, "SKILL.md");
-      const content = fs.readFileSync(skillFile, "utf8");
-      const frontmatter = parseFrontmatter(content);
+  const skills = findSkillDirs(SKILLS_DIR)
+    .map((dir) => {
+      const frontmatter = parseFrontmatter(readText(path.posix.join(dir, "SKILL.md")));
 
       return {
-        dir: entry.name,
-        path: `./${SKILLS_DIR}/${entry.name}`,
-        name: frontmatter.name || entry.name,
+        dir,
+        path: `./${dir}`,
+        name: frontmatter.name || path.posix.basename(dir),
         description: frontmatter.description || "",
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
+
+  if (!skills.length) {
+    throw new Error(`No skills found in ${SKILLS_DIR}/, refusing to empty the manifest`);
+  }
+
+  const duplicate = skills.find((skill, i) => i > 0 && skill.name === skills[i - 1].name);
+  if (duplicate) {
+    throw new Error(`Duplicate skill name '${duplicate.name}' in ${SKILLS_DIR}/`);
+  }
+
+  return skills;
 }
 
 /**
@@ -98,7 +116,7 @@ function truncateDescription(description, maxLength = 120) {
 function generateSkillsTable(skills) {
   const header = "| Skill | Description |\n|-------|-------------|";
   const rows = skills.map((skill) => {
-    const link = `[${skill.name}](skills/${skill.dir}/)`;
+    const link = `[${skill.name}](${skill.dir}/)`;
     const description = truncateDescription(skill.description);
     return `| ${link} | ${description} |`;
   });
@@ -110,7 +128,7 @@ function generateSkillsTable(skills) {
  * Update README.md with new skills table
  */
 function updateReadme(skills) {
-  const content = fs.readFileSync(README_FILE, "utf8");
+  const content = readText(README_FILE);
 
   // Match content between skill list markers
   const tableRegex = /(<!-- SKILLS:START -->\n)[\s\S]*?(\n<!-- SKILLS:END -->)/;

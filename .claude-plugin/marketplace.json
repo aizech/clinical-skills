@@ -16,7 +16,32 @@
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/ai-detection-pipeline"
+        "./skills/ai-assistants/ai-detection-pipeline",
+        "./skills/ai-assistants/ai-quality-review",
+        "./skills/ai-assistants/ai-report-assist",
+        "./skills/workflow-coordination/care-gap-closure",
+        "./skills/research-evidence/cross-reference-linking",
+        "./skills/dataset/dataset-preprocessing",
+        "./skills/platform-integration/dicom-web-query",
+        "./skills/workflow-coordination/followup-tracking",
+        "./skills/research-evidence/guideline-integration",
+        "./skills/analytics-quality/image-quality-audit",
+        "./skills/workflow-coordination/imaging-referral",
+        "./skills/clinical-documentation/imaging-study-review",
+        "./skills/ai-assistants/llm-radiology-use",
+        "./skills/core/modality-detection",
+        "./skills/dataset/model-validation",
+        "./skills/platform-integration/pacs-workflow",
+        "./skills/patient-communication/patient-education-material",
+        "./skills/patient-communication/patient-results-letter",
+        "./skills/platform-integration/pubmed-search",
+        "./skills/core/radiology-context",
+        "./skills/dataset/radiology-dataset-guide",
+        "./skills/analytics-quality/radiology-metrics",
+        "./skills/clinical-documentation/radiology-report-analysis",
+        "./skills/research-evidence/radiology-research",
+        "./skills/analytics-quality/report-quality-review",
+        "./skills/clinical-documentation/structured-reporting"
       ]
     }
   ]

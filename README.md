@@ -64,7 +64,32 @@ See each skill's **Related Skills** section for the full dependency map.
 <!-- SKILLS:START -->
 | Skill | Description |
 |-------|-------------|
-| [ai-detection-pipeline](skills/ai-detection-pipeline/) | Integrate AI detection into PACS workflow. Also use when setting up, configuring, or optimizing AI detection systems... |
+| [ai-detection-pipeline](skills/ai-assistants/ai-detection-pipeline/) | Integrate AI detection into PACS workflow. Also use when setting up, configuring, or optimizing AI detection systems... |
+| [ai-quality-review](skills/ai-assistants/ai-quality-review/) | QA AI outputs, detect false positives/negatives, and validate AI results. Also use when evaluating AI system... |
+| [ai-report-assist](skills/ai-assistants/ai-report-assist/) | Guidance for AI-assisted structured reporting tools. Also use when the user mentions AI reporting, automated... |
+| [care-gap-closure](skills/workflow-coordination/care-gap-closure/) | Ensure recommended imaging is completed and close care gaps in radiology. Also use when optimizing imaging completion... |
+| [cross-reference-linking](skills/research-evidence/cross-reference-linking/) | Links current findings to priors, related literature, and correlated data. Use when user mentions "compare to priors",... |
+| [dataset-preprocessing](skills/dataset/dataset-preprocessing/) | Provides preprocessing pipelines and techniques for radiology datasets used in AI development. Use when user mentions... |
+| [dicom-web-query](skills/platform-integration/dicom-web-query/) | Query and retrieve DICOM objects via DICOMweb REST API. Also use when the user needs to work with DICOMweb servers,... |
+| [followup-tracking](skills/workflow-coordination/followup-tracking/) | Track incidental findings, schedule follow-up imaging, and manage reminder workflows. Also use when the user mentions... |
+| [guideline-integration](skills/research-evidence/guideline-integration/) | Access and apply professional radiology society guidelines. Use when user mentions "ACR criteria", "appropriateness... |
+| [image-quality-audit](skills/analytics-quality/image-quality-audit/) | Assesses medical image quality against clinical standards and identifies optimization opportunities. Use when user... |
+| [imaging-referral](skills/workflow-coordination/imaging-referral/) | Create, optimize, and manage imaging referrals between providers. Also use when the user needs to improve referral... |
+| [imaging-study-review](skills/clinical-documentation/imaging-study-review/) | Performs comprehensive review of imaging studies for clinical, QA, tumor board, or comparison purposes. Use when user... |
+| [llm-radiology-use](skills/ai-assistants/llm-radiology-use/) | Use LLM APIs for radiology tasks. Also use when integrating medical LLMs (MedPaLM, MedLM, Google Health, Amazon... |
+| [modality-detection](skills/core/modality-detection/) | Auto-detect imaging modality (CT, MRI, X-ray, US, etc.) from user input, DICOM file headers, or file analysis. Also use... |
+| [model-validation](skills/dataset/model-validation/) | Designs and executes validation studies for radiology AI models to ensure clinical reliability and regulatory... |
+| [pacs-workflow](skills/platform-integration/pacs-workflow/) | Query PACS, retrieve studies, manage worklists, and integrate with PACS workflows. Also use when the user needs to... |
+| [patient-education-material](skills/patient-communication/patient-education-material/) | Create patient education materials for imaging procedures and findings. Also use when developing handouts, FAQs, or... |
+| [patient-results-letter](skills/patient-communication/patient-results-letter/) | Generate patient-friendly radiology result communications in plain language. Also use when the user needs to explain... |
+| [pubmed-search](skills/platform-integration/pubmed-search/) | Evidence-based literature search for radiology. Also use when the user needs to find relevant studies, guidelines,... |
+| [radiology-context](skills/core/radiology-context/) | Establish and manage user's clinical radiology environment configuration - PACS, EHR, modality types, AI tools, and... |
+| [radiology-dataset-guide](skills/dataset/radiology-dataset-guide/) | Guides researchers and developers through radiology dataset selection, access, and utilization for AI development. Use... |
+| [radiology-metrics](skills/analytics-quality/radiology-metrics/) | Retrieves and analyzes operational metrics from radiology information systems. Use when user mentions "radiology KPIs",... |
+| [radiology-report-analysis](skills/clinical-documentation/radiology-report-analysis/) | Analyze structured/free-text radiology reports, extract key findings, measurements, and impressions. Also use when the... |
+| [radiology-research](skills/research-evidence/radiology-research/) | Access and synthesize medical imaging research literature. Use when user mentions "recent research on", "literature... |
+| [report-quality-review](skills/analytics-quality/report-quality-review/) | Monitors and improves radiology report quality through systematic audit and feedback. Use when user mentions "report... |
+| [structured-reporting](skills/clinical-documentation/structured-reporting/) | Create and optimize structured radiology reports using standardized templates. Also use when the user mentions BI-RADS,... |
 <!-- SKILLS:END -->
 
 ## Quick Start
@@ -165,7 +190,7 @@ Clone the entire repo and copy the skills folder:
 
 ```bash
 git clone https://github.com/aizech/clinical-skills.git
-cp -r clinical-skills/skills/* .agents/skills/
+cp -r clinical-skills/skills/*/* .agents/skills/
 ```
 
 #### Git Submodule
