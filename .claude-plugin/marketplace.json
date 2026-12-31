@@ -5,8 +5,8 @@
     "url": "https://corpusanalytica.com"
   },
   "metadata": {
-    "description": "Clinical Skills for AI agents — radiological analytics, clinical documentation, AI integration, PACS workflows, and healthcare research. Built by Corpus Analytica.",
-    "version": "1.0.0",
+    "description": "Clinical Skills for AI agents \u2014 radiological analytics, clinical documentation, AI integration, PACS workflows, and healthcare research. Built by Corpus Analytica.",
+    "version": "1.1.0",
     "repository": "https://github.com/aizech/clinical-skills"
   },
   "plugins": [

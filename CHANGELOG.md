@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-31
+
 ### Added
 - Guideline region setting (US, DE, EU) in `radiology-context`, used by the screening and guideline skills
 - German (G-BA) and European (ECIBC) screening rules, and EU-TIRADS
