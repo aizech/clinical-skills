@@ -16,31 +16,7 @@
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/ai-detection-pipeline",
-        "./skills/ai-quality-review",
-        "./skills/ai-report-assist",
-        "./skills/care-gap-closure",
-        "./skills/cross-reference-linking",
-        "./skills/dataset-preprocessing",
-        "./skills/dicom-web-query",
-        "./skills/followup-tracking",
-        "./skills/guideline-integration",
-        "./skills/image-quality-audit",
-        "./skills/imaging-referral",
-        "./skills/imaging-study-review",
-        "./skills/llm-radiology-use",
-        "./skills/modality-detection",
-        "./skills/model-validation",
-        "./skills/pacs-workflow",
-        "./skills/patient-education-material",
-        "./skills/patient-results-letter",
-        "./skills/radiology-context",
-        "./skills/radiology-dataset-guide",
-        "./skills/radiology-metrics",
-        "./skills/radiology-report-analysis",
-        "./skills/radiology-research",
-        "./skills/report-quality-review",
-        "./skills/structured-reporting"
+        "./skills/ai-detection-pipeline"
       ]
     }
   ]
