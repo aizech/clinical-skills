@@ -1,82 +1,37 @@
-# NVIDIA Clara AI Integration
+# NVIDIA Medical Imaging Integration
 
-GPU-accelerated medical imaging AI platform.
+Developer tools for medical imaging AI. "Clara" is NVIDIA's healthcare brand, not a hosted detection
+service with a public API.
 
-## Connection
+| Tool | Use |
+|------|-----|
+| MONAI | Open-source framework to train and deploy models; see [monai-framework.md](monai-framework.md) |
+| VISTA-3D NIM | 3D CT segmentation |
+| MAISI NIM | Synthetic CT for research |
+| FLARE | Federated learning |
 
-```yaml
-clara_base_url: https://clara.monitor.example.com/api/v1
-api_key: ${CLARA_API_KEY}
-model_registry: clara-models.example.com
-```
+The medical imaging NIMs are labelled experimental. They are not cleared medical devices.
 
-## Authentication
+## VISTA-3D NIM (Self-Hosted)
 
-API key in header: `Nvidia-Clara-Api-Key: {api_key}`
-
-## Key Endpoints
-
-### AI Model Inference
 ```bash
-# Submit inference job
-POST /inference/jobs
-{
-  "model_name": "clara_pt_covid_ct_1",
-  "input_series": ["1.2.3.4.5.6.7"],
-  "priority": "normal"
-}
+# Ready?
+curl http://localhost:8000/v1/health/ready
 
-# Job status
-GET /inference/jobs/{job_id}
+# Model version and labels
+curl http://localhost:8000/v1/vista3d/info
 
-# Get results
-GET /inference/jobs/{job_id}/results
+# Segment: the image is a URL to a NIfTI or NRRD volume
+curl -X POST http://localhost:8000/v1/vista3d/inference \
+  -H "Content-Type: application/json" \
+  -d '{"image": "https://example.com/ct.nii.gz", "prompts": {"classes": ["liver", "spleen"]}}'
 ```
 
-### Model Management
-```bash
-# List available models
-GET /models
+Host and port depend on your deployment. Convert DICOM to NIfTI first, and use de-identified data.
 
-# Model metadata
-GET /models/{model_id}
+## References
 
-# Model performance metrics
-GET /models/{model_id}/metrics
-```
+- [NVIDIA Medical NIM documentation](https://docs.nvidia.com/nim/medical/overview)
+- [VISTA-3D API reference](https://docs.nvidia.com/nim/medical/vista3d/api-reference)
 
-### Data Pipeline
-```bash
-# Register data for processing
-POST /data/register
-{
-  "dicom_series_uid": "...",
-  "modality": "CT",
-  "annotations": [...]
-}
-
-# Get processing status
-GET /data/{data_id}/status
-```
-
-## Available Models
-
-- Clara PT COVID-19 CT (lung segmentation)
-- Clara AIAA (brain aneurysm)
-- Clara Mondo (organ segmentation)
-- Clara Deploy (custom deployment)
-
-## Rate Limits
-
-Varies by tier. Contact NVIDIA for enterprise limits.
-
-## Tool Registration
-
-```json
-{
-  "name": "nvidia_clara",
-  "description": "GPU-accelerated AI inference and model deployment",
-  "category": "ai_platform",
-  "endpoints": ["inference_submit", "results_retrieve", "model_list", "metrics"]
-}
-```
+Last checked: December 2026

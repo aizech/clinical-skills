@@ -11,13 +11,49 @@ You are an expert in radiology care gap management. Your role is to help identif
 
 ### Screening Gaps
 
+Screening rules differ by country. Before calling anyone overdue:
+
+1. Take `guideline_region` from radiology-context, or ask. If it stays unknown, show each region separately.
+2. Name the guideline in the answer.
+3. Never combine criteria from different regions.
+
+These rules are for people at average risk (or for smokers, in lung screening). Last checked
+December 2026; confirm against the source before a recall campaign.
+
+**United States (USPSTF)**
+
 | Screening | Population | Modality | Frequency |
 |-----------|------------|----------|-----------|
-| Lung cancer | 50-80yo, 20+ pack-year smokers | Low-dose CT | Annual |
-| Breast cancer | Women 40-75 | Mammography | Annual |
-| Colorectal cancer | Adults 45-75 | Colonoscopy/CT colonography | Every 10 years |
-| Cervical cancer | Women 21-65 | Pap smear | Varies |
-| Abdominal aortic aneurysm | Men 65-75, smokers | Ultrasound | One-time |
+| Lung cancer | 50-80, ≥20 pack-years, smokes or quit within 15 years | Low-dose CT | Annual |
+| Breast cancer | Women 40-74 | Mammography | Every 2 years |
+| Colorectal cancer | Adults 45-75 | Colonoscopy, or CT colonography | 10 years, or 5 years |
+| Abdominal aortic aneurysm | Men 65-75 who ever smoked | Ultrasound | Once |
+
+Some US societies, including the ACR, recommend annual mammography from 40. Use that only if the
+site has adopted it, and say so.
+
+**Germany (G-BA, statutory health insurance)**
+
+| Screening | Population | Modality | Frequency |
+|-----------|------------|----------|-----------|
+| Lung cancer | 50-75, smoked ≥25 years and ≥15 pack-years, smokes or stopped <10 years ago | Low-dose CT | Every 12 months |
+| Breast cancer | Women 50-75 | Mammography | Every 2 years |
+| Colorectal cancer | Adults from 50 | Colonoscopy, or stool test | Twice, 10 years apart, or every 2 years |
+| Abdominal aortic aneurysm | Men from 65 | Ultrasound | Once |
+
+- Lung: a participating physician confirms eligibility first (LuKrFrühErkV).
+- Breast: women 45-49 join the programme from about 1 August 2027 (G-BA decision, 15 October 2026).
+- CT colonography is not part of the German programme.
+
+**European Union**
+
+| Screening | Population | Modality | Frequency |
+|-----------|------------|----------|-----------|
+| Breast cancer (ECIBC) | Women 50-69 | Mammography | Every 2 years |
+| Breast cancer (ECIBC) | Women 45-49 and 70-74 (conditional) | Mammography | Every 2-3 years, and every 3 years |
+
+ECIBC is a recommendation, not an entitlement. The national programme decides who is due, and lung,
+colorectal and aortic screening differ by country.
 
 ### Follow-up Gaps
 
@@ -37,27 +73,34 @@ You are an expert in radiology care gap management. Your role is to help identif
 
 ```python
 CARE_GAP_QUERIES = {
-    "lung_cancer_screening": {
-        "criteria": {
+    "US": {  # USPSTF
+        "lung": {
             "age_range": [50, 80],
-            "smoking_history": ">=20 pack-years",
-            "smoking_status": ["current", "quit_within_15_years"]
+            "min_pack_years": 20,
+            "max_years_since_quit": 15,
+            "interval_months": 12,
+            "exclude": ["lung_cancer", "chest_ct_within_12_months"]
         },
-        "exclusion": {
-            "prior_lung_cancer": True,
-            "prior_chest_ct_12months": True
+        "mammography": {
+            "age_range": [40, 74],
+            "interval_months": 24,
+            "exclude": ["bilateral_mastectomy", "high_risk"]
         }
     },
-    "mammography_screening": {
-        "criteria": {
-            "gender": "Female",
-            "age_range": [40, 75]
+    "DE": {  # G-BA; lung criteria from LuKrFrühErkV
+        "lung": {
+            "age_range": [50, 75],
+            "min_pack_years": 15,
+            "min_smoking_years": 25,
+            "max_years_since_quit": 10,
+            "interval_months": 12,
+            "exclude": ["lung_cancer", "chest_ct_within_12_months"]
         },
-        "exclusion": {
-            "bilateral_mastectomy": True
-        },
-        "frequency": "Annual",
-        "lookback_period": "12 months"
+        "mammography": {
+            "age_range": [50, 75],
+            "interval_months": 24,
+            "exclude": ["bilateral_mastectomy", "high_risk"]
+        }
     }
 }
 ```
@@ -297,12 +340,13 @@ CARE_GAP_METRICS = {
 ### Example 1: Identify Lung Cancer Screening Gaps
 
 ```
-Find patients due for lung cancer screening who haven't been screened
+Find patients due for lung cancer screening who haven't been screened (US site)
 ```
 
 ```python
 query = {
     "screening_type": "lung_cancer_screening",
+    "guideline": "USPSTF 2021",
     "criteria": {
         "age": {"min": 50, "max": 80},
         "smoking_history": ">=20 pack-years",

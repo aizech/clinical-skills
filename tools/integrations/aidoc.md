@@ -1,91 +1,29 @@
-# Aidoc AI Triage Integration
+# Aidoc Integration
 
-Real-time AI triage for critical findings.
+Clinical AI platform (aiOS) for triage of acute findings. It also hosts third-party algorithms.
 
-## Connection
+## How It Connects
 
-```yaml
-api_base: https://api.aidoc.com/v1
-client_id: ${AIDOC_CLIENT_ID}
-client_secret: ${AIDOC_CLIENT_SECRET}
-facility_id: ${AIDOC_FACILITY_ID}
-```
+Aidoc does not publish a developer REST API. It is set up together with the vendor and connects to
+PACS, worklist and EHR through DICOM, HL7 and FHIR.
 
-## Authentication
+## What to Prepare
 
-OAuth 2.0 client credentials flow:
-```bash
-POST /oauth/token
-{
-  "grant_type": "client_credentials",
-  "client_id": "...",
-  "client_secret": "..."
-}
-```
+- PACS and router: AE title, host, port, TLS
+- Study selection: modality, body part, series rules per algorithm
+- Result destination: PACS, worklist or the Aidoc application
+- Data protection: contract, hosting region, approval
+- Contacts for PACS, network and radiology
 
-## Key Endpoints
+## Ask the Vendor For
 
-### Alert Webhooks
-Configure webhooks for real-time alert delivery:
-```json
-{
-  "event": "critical_findings.detected",
-  "url": "https://your-system.com/webhooks/aidoc",
-  "secret": "${AIDOC_WEBHOOK_SECRET}"
-}
-```
+- DICOM conformance statement and HL7 specification
+- Clearance (FDA, CE) and indication for use of each algorithm
+- Acceptance criteria for series, slice thickness and contrast
+- Behavior on downtime
 
-### REST API
-```bash
-# List pending alerts
-GET /alerts?status=open&modality=CT
+## References
 
-# Alert details
-GET /alerts/{alert_id}
+- [Aidoc integrations](https://www.aidoc.com/platform/systems-integrations/)
 
-# Acknowledge alert
-POST /alerts/{alert_id}/acknowledge
-{
-  "acknowledged_by": "dr.smith",
-  "action": "reviewed"
-}
-
-# Mark alert resolved
-POST /alerts/{alert_id}/resolve
-{
-  "confirmed": true,
-  "finding_type": "pe_positive"
-}
-```
-
-### Patient Context
-```bash
-# Get patient history
-GET /patients/{patient_id}/imaging_history
-
-# Get prior comparisons
-GET /studies/{study_id}/priors
-```
-
-## Rate Limits
-
-Webhook-based (no polling limits). REST API: 60 requests/minute.
-
-## Supported Findings
-
-- Pulmonary embolism (CTPA)
-- Intracranial hemorrhage (CT Head)
-- C-spine fractures
-- Aortic dissection
-- Large vessel occlusion
-
-## Tool Registration
-
-```json
-{
-  "name": "aidoc_triage",
-  "description": "Real-time AI triage and critical finding alerts",
-  "category": "ai_detection",
-  "endpoints": ["alerts_list", "alerts_ack", "patient_context", "webhook_receive"]
-}
-```
+Last checked: December 2026

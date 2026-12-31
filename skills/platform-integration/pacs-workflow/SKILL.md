@@ -311,10 +311,15 @@ def find_priority_studies(pacs_url, priority="STAT"):
 | No results | Query too specific | Broaden filters |
 | Timeout | Large dataset | Add date limits |
 
+## Privacy
+
+Query only the patients and fields the task needs. Use authentication and TLS, never a PACS open to
+the internet. Do not paste query results or exports into outside services, and delete downloaded
+studies when the task is done.
+
 ## Related Skills
 
 - **dicom-web-query**: For DICOMweb REST operations
-- **filesystem-imaging**: For local file handling
 - **radiology-context**: For PACS configuration
 - **modality-detection**: For modality identification
 

@@ -1,97 +1,29 @@
 # Qure.ai Integration
 
-Chest X-ray and CT AI analysis for resource-limited settings.
+AI analysis of chest X-rays (qXR), head CT (qER) and lung CT (qCT).
 
-## Connection
+## How It Connects
 
-```yaml
-api_base: https://api.qure.ai/v1
-api_key: ${QURE_API_KEY}
-organization_id: ${QURE_ORG_ID}
-```
+PACS or modality sends studies through DICOM to the Qure Gateway. The gateway sends them to the Qure
+cloud over HTTPS (port 443). Results return to the PACS as secondary captures, or appear in the Qure app.
 
-## Authentication
+Because studies leave the site, confirm contract, hosting region and approval first.
 
-API key authentication:
-```bash
-X-API-Key: {api_key}
-```
+## What to Prepare
 
-## Key Endpoints
+- A machine for the gateway, with DICOM access to the PACS
+- AE titles, host and port on both sides
+- Router rules for the studies each product accepts
+- Outbound HTTPS to the Qure cloud
 
-### Chest X-ray Analysis (qXR)
-```bash
-# Submit CXR for AI analysis
-POST /cxr/analyze
-{
-  "study_uid": "...",
-  "image_url": "https://pacs.example.com/dcm.dcm",
-  "priority": "normal"
-}
+## Clearance
 
-# Get analysis results
-GET /cxr/results/{analysis_id}
-```
+Clearance differs by product, version and country. Check the vendor's current list and the indication
+for use before relying on a finding.
 
-### Tuberculosis Screening
-```bash
-POST /cxr/tb-screening
-{
-  "image_path": "/path/to/image.dcm",
-  "population": "screening"  # or "clinical"
-}
-```
+## References
 
-### CT Analysis (qCT)
-```bash
-POST /ct/lung-nodule
-{
-  "series_uid": "...",
-  "analysis_type": "nodule_detection"
-}
+- [Gateway manual](https://documentation.qure.ai/users-manual/gateway-user-manual)
+- [Regulatory and privacy](https://www.qure.ai/us/regulatory-and-privacy)
 
-GET /ct/results/{analysis_id}
-```
-
-## Response Format
-
-```json
-{
-  "study_id": "...",
-  "findings": [
-    {
-      "type": "nodule",
-      "location": "right upper lobe",
-      "diameter_mm": 8.5,
-      "volume_mm3": 320,
-      "risk_level": "moderate"
-    }
-  ],
-  "priority_alert": false,
-  "report_text": "AI-generated draft impression..."
-}
-```
-
-## Available Modules
-
-| Module | Description | Modality |
-|--------|-------------|----------|
-| qXR | Chest X-ray triage | X-ray |
-| qXR-TB | Tuberculosis screening | X-ray |
-| qCT-Lung | Lung nodule detection | CT |
-| qXR-Covid | COVID-19 detection | X-ray |
-
-## Rate Limits
-
-Standard: 100 requests/minute. Enterprise: Custom limits.
-
-## Tool Registration
-
-```json
-{
-  "name": "qure_ai",
-  "description": "Qure.ai chest X-ray and CT AI analysis",
-  "category": "ai_detection",
-  "endpoints": ["cxr_analyze", "tb_screening", "ct_analysis", "results"]
-}
-```
+Last checked: December 2026

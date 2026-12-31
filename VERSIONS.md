@@ -4,34 +4,39 @@ Current versions of all skills. Agents can compare against local versions to che
 
 | Skill | Version | Last Updated |
 |-------|---------|--------------|
-| modality-detection | 1.0.0 | 2026-04-04 |
-| radiology-context | 1.0.0 | 2026-04-04 |
-| radiology-report-analysis | 1.0.0 | 2026-04-04 |
-| structured-reporting | 1.0.0 | 2026-04-04 |
+| modality-detection | 1.1.0 | 2026-12-31 |
+| radiology-context | 1.1.0 | 2026-12-31 |
+| radiology-report-analysis | 1.1.0 | 2026-12-31 |
+| structured-reporting | 1.1.0 | 2026-12-31 |
 | imaging-study-review | 1.0.0 | 2026-04-04 |
-| patient-results-letter | 1.0.0 | 2026-04-04 |
-| patient-education-material | 1.0.0 | 2026-04-04 |
+| patient-results-letter | 1.1.0 | 2026-12-31 |
+| patient-education-material | 1.1.0 | 2026-12-31 |
 | imaging-referral | 1.0.0 | 2026-04-04 |
-| followup-tracking | 1.0.0 | 2026-04-04 |
-| care-gap-closure | 1.0.0 | 2026-04-04 |
-| pacs-workflow | 1.0.0 | 2026-04-04 |
-| dicom-web-query | 1.0.0 | 2026-04-04 |
-| pubmed-search | 1.0.0 | 2026-04-04 |
-| ai-report-assist | 1.0.0 | 2026-04-04 |
-| ai-detection-pipeline | 1.0.0 | 2026-04-04 |
-| llm-radiology-use | 1.0.0 | 2026-04-04 |
-| ai-quality-review | 1.0.0 | 2026-04-04 |
+| followup-tracking | 1.1.0 | 2026-12-31 |
+| care-gap-closure | 1.1.0 | 2026-12-31 |
+| pacs-workflow | 1.1.0 | 2026-12-31 |
+| dicom-web-query | 1.1.0 | 2026-12-31 |
+| pubmed-search | 1.1.0 | 2026-12-31 |
+| ai-report-assist | 1.1.0 | 2026-12-31 |
+| ai-detection-pipeline | 1.1.0 | 2026-12-31 |
+| llm-radiology-use | 1.1.0 | 2026-12-31 |
+| ai-quality-review | 1.1.0 | 2026-12-31 |
 | radiology-research | 1.0.0 | 2026-04-04 |
-| guideline-integration | 1.0.0 | 2026-04-04 |
+| guideline-integration | 1.1.0 | 2026-12-31 |
 | cross-reference-linking | 1.0.0 | 2026-04-04 |
 | radiology-metrics | 1.0.0 | 2026-04-04 |
 | image-quality-audit | 1.0.0 | 2026-04-04 |
 | report-quality-review | 1.0.0 | 2026-04-04 |
 | radiology-dataset-guide | 1.0.0 | 2026-04-04 |
-| dataset-preprocessing | 1.0.0 | 2026-04-04 |
+| dataset-preprocessing | 1.1.0 | 2026-12-31 |
 | model-validation | 1.0.0 | 2026-04-04 |
 
 ## Recent Changes
+
+### 2026-12-31
+- 17 skills updated: current guidelines with US, German and EU rules, safer examples, privacy guidance
+- Discontinued AI products and undocumented vendor APIs removed
+- See CHANGELOG.md for details
 
 ### 2026-04-04
 - Version 1.0.1 release - Comprehensive improvements

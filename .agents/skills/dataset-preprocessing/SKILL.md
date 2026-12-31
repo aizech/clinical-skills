@@ -59,6 +59,16 @@ description: Provides preprocessing pipelines and techniques for radiology datas
 - DICOM to NIfTI for volumetric data
 - Annotation format conversion (CSV, COCO, YOLO, Pascal VOC)
 
+## Privacy
+
+De-identify before data leaves the clinical system, not as a later pipeline step:
+
+- Apply the DICOM PS3.15 confidentiality profile. Removing the patient name alone is not enough.
+- Replace UIDs consistently, and shift dates by a fixed offset per patient if intervals matter.
+- Check pixels for burned-in text, and deface head CT and MRI before sharing.
+- Keep any re-identification key separate. Under GDPR, data with such a key is still personal data.
+- Have a person check a sample, and get ethics and data protection approval before sharing.
+
 ## Output Format
 
 Returns structured JSON with:

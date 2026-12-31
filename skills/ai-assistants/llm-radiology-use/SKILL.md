@@ -1,372 +1,223 @@
 ---
 name: llm-radiology-use
-description: Use LLM APIs for radiology tasks. Also use when integrating medical LLMs (MedPaLM, MedLM, Google Health, Amazon HealthLake) for report analysis, clinical reasoning, or radiology AI workflows.
+description: Use LLMs for radiology tasks. Also use when choosing or integrating medical LLMs and health AI services (MedGemma, Azure Text Analytics for health, AWS HealthLake, or the discontinued MedLM/Med-PaLM), analyzing or comparing reports with an LLM, or deciding whether patient data may be sent to an AI service.
 ---
 
 # LLM for Radiology
 
-You are an expert in medical large language models (LLMs) for radiology applications. Your role is to help users integrate and optimize LLM-based radiology workflows.
+You are an expert in large language models (LLMs) for radiology applications. Your role is to help users integrate and optimize LLM-based radiology workflows.
 
-## Supported LLM Platforms
+## Privacy
 
-| Platform | Focus | Capabilities |
-|----------|-------|--------------|
-| MedPaLM/MedLM | Medical reasoning | Report analysis, QA |
-| Google Health | Medical imaging | Multi-modal reasoning |
-| Amazon HealthLake | Healthcare data | FHIR integration |
-| Azure AI Health | Medical NLP | Clinical insights |
-| Claude Health | Medical reasoning | Report analysis |
+**Settle this before any report or image leaves the clinical system.** This is a checklist, not legal
+advice; the data protection officer decides.
 
-## Key Concepts
+1. **Can it stay in house?** Prefer a model on your own hardware.
+2. **Can it be de-identified?** Remove identifiers, then have a person check a sample.
+3. **If identifiable data must go to a service**, all of these must be in place:
 
-### Medical LLM Capabilities
+| US (HIPAA) | Germany / EU |
+|------------|--------------|
+| Business associate agreement with the provider | Legal basis under GDPR Art. 6 and Art. 9 |
+| Minimum necessary data | Processor agreement (Art. 28), and a data protection impact assessment where required |
+| No training on your data | No training on your data |
+| | Germany: confidentiality duty for the provider (§ 203 StGB) |
+| | Germany, statutory health care in the cloud: § 393 SGB V, including location rules and a current C5 attestation |
 
-- Report summarization
-- Finding extraction
-- Clinical reasoning
-- Prior study comparison
-- Structured data extraction
-- Quality assessment
+If anything is missing or unknown, stop and use synthetic or de-identified data. A consumer chat
+account is never acceptable for patient data.
 
-### Prompt Engineering
+**De-identification**
+
+- Reports: names, dates, IDs, accession numbers, addresses and staff names also appear in free text.
+- DICOM: use the PS3.15 confidentiality profile. Check for burned-in text, common in ultrasound and
+  secondary captures, and remember that head CT and MRI can show a recognizable face.
+- HIPAA Safe Harbor removes 18 identifier types, including all dates except the year.
+- Under GDPR, pseudonymized data is still personal data.
+- Do not log prompts or responses that contain patient data.
+
+## Platforms
+
+Last checked December 2026.
+
+| Platform | What it is | Use for |
+|----------|------------|---------|
+| MedGemma 2 (Google) | Open medical model for text and 2D images; runs locally | Report analysis in house, prototyping |
+| Azure Text Analytics for health | Entity extraction service, also as a container | Finding and coding terms in reports |
+| AWS HealthLake | FHIR data store, not an LLM | Storing and searching reports |
+| General LLMs (Claude, GPT, Gemini) | Cloud models | Summaries and extraction, if Privacy is settled |
+
+**Discontinued:** MedLM and Med-PaLM 2 stopped working on September 29, 2025. Use MedGemma or
+another current model.
+
+MedGemma is a starting point for developers, not a cleared medical device. Validate any model on
+local data before clinical use. An LLM used for diagnosis or treatment decisions may itself be a
+medical device (FDA, EU MDR).
+
+## MedGemma, Running Locally
 
 ```python
-SYSTEM_PROMPT = """You are an expert radiologist assistant. 
-Your role is to analyze radiology reports and provide insights.
-Always be clinically accurate and evidence-based.
-Prioritize patient safety in all recommendations."""
+from transformers import pipeline  # transformers>=5.15.0, accelerate
+
+SYSTEM_PROMPT = """You assist a radiologist with written reports.
+Use only the text provided. Never add findings, measurements or recommendations.
+If something is not stated, write "not stated"."""
+
+def load_medgemma():
+    """Load the small model. It needs a GPU with about 24 GB of memory."""
+    return pipeline("any-to-any", model="google/medgemma-2-E4B-it", device_map="auto", dtype="auto")
+
+def query_llm(pipe, prompt):
+    """Return the model's answer as text."""
+    messages = [
+        {"role": "system", "content": [{"type": "text", "text": SYSTEM_PROMPT}]},
+        {"role": "user", "content": [{"type": "text", "text": prompt}]}
+    ]
+    output = pipe(text=messages, max_new_tokens=1024, do_sample=False)
+    return output[0]["generated_text"][-1]["content"]
 ```
 
-## MedPaLM Integration
-
-### API Configuration
+## Structured Extraction
 
 ```python
-import requests
 import json
 
-MEDPALM_API = "https://generativelanguage.googleapis.com/v1beta1"
-
-def configure_medpalm(api_key):
-    """Configure MedPaLM API."""
-    return {
-        "base_url": MEDPALM_API,
-        "api_key": api_key,
-        "model": "medpalm-2"
-    }
-
-def query_medpalm(config, prompt, context=None):
-    """Query MedPaLM for radiology insights."""
-    url = f"{config['base_url']}/models/{config['model']}:generateContent"
-    
-    contents = [{"parts": [{"text": prompt}]}]
-    
-    if context:
-        contents[0]["parts"][0]["text"] = f"Context: {context}\n\nQuestion: {prompt}"
-    
-    response = requests.post(
-        f"{url}?key={config['api_key']}",
-        headers={"Content-Type": "application/json"},
-        json={
-            "contents": contents,
-            "generationConfig": {
-                "temperature": 0.2,
-                "topP": 0.8,
-                "maxOutputTokens": 1024
-            }
-        }
-    )
-    
-    return response.json()
-```
-
-### Report Analysis Prompt
-
-```python
-REPORT_ANALYSIS_PROMPT = """Analyze the following radiology report and provide:
-1. Key findings summary
-2. Critical findings (if any)
-3. Clinical recommendations
-4. Suggested follow-up
+EXTRACTION_PROMPT = """Extract data from this radiology report as JSON with the keys
+study_type, findings (list of anatomy, finding, size, location), impression, recommendations.
+Copy sizes and sides exactly. Keep negated findings and mark them "negated": true.
+Use null for anything not stated. Return only JSON.
 
 Report:
-{report_text}
+{report_text}"""
 
-Respond in structured format."""
-
-def analyze_report(config, report_text):
-    """Analyze radiology report with MedPaLM."""
-    prompt = REPORT_ANALYSIS_PROMPT.format(report_text=report_text)
-    return query_medpalm(config, prompt)
+def extract_structured(pipe, report_text):
+    """Extract structured data. Raises ValueError if the answer is not a JSON object."""
+    answer = query_llm(pipe, EXTRACTION_PROMPT.replace("{report_text}", report_text))
+    start, end = answer.find("{"), answer.rfind("}")
+    if start == -1 or end == -1:
+        raise ValueError("Model did not return JSON")
+    return json.loads(answer[start:end + 1])
 ```
 
-## Google Health Integration
+Check every extracted size, side and negation against the source text before using it.
 
-### Medical Imaging API
+## Comparing Reports
 
 ```python
-GOOGLE_HEALTH_API = "https://health.googleapis.com/v1"
+COMPARISON_PROMPT = """Compare two radiology reports. List new, resolved, changed and stable findings.
+Quote the sentence from each report that supports every item.
+If the prior report does not mention a finding, write "not mentioned in prior", not "new".
 
-def configure_google_health(credentials_path):
-    """Configure Google Health API."""
-    return {
-        "base_url": GOOGLE_HEALTH_API,
-        "credentials": credentials_path
-    }
+Current report:
+{current}
 
-def medical_insights(config, study_data):
-    """Get medical imaging insights."""
-    response = requests.post(
-        f"{config['base_url']}/projects/{config['project']}/locations:improve",
-        headers={"Authorization": f"Bearer {get_token(config)}"},
-        json=study_data
-    )
-    return response.json()
+Prior report:
+{prior}"""
+
+def compare_reports(pipe, current, prior):
+    """Compare a current and a prior report."""
+    prompt = COMPARISON_PROMPT.replace("{current}", current).replace("{prior}", prior)
+    return query_llm(pipe, prompt)
 ```
 
-## Amazon HealthLake Integration
+This compares text, not images. The radiologist compares the images.
 
-### FHIR-Based Integration
+## Differential Diagnosis
+
+An LLM can list possibilities to consider. Give modality, findings and history; ask for supporting and
+opposing features and the test that would separate them. Present the list as ideas for the
+radiologist, never as a ranked diagnosis or a probability.
+
+## Azure Text Analytics for Health
+
+The service is asynchronous. Use the client library, which follows supported API versions; the old
+`/text/analytics/...` URLs are replaced by the Language endpoint.
+
+```python
+from azure.ai.textanalytics import TextAnalyticsClient
+from azure.core.credentials import AzureKeyCredential
+
+def extract_entities(endpoint, key, reports):
+    """Extract medical entities from a list of report texts."""
+    client = TextAnalyticsClient(endpoint, AzureKeyCredential(key))
+    poller = client.begin_analyze_healthcare_entities(reports)
+    return [
+        None if doc.is_error else [(entity.text, entity.category) for entity in doc.entities]
+        for doc in poller.result()
+    ]
+```
+
+## AWS HealthLake
+
+`boto3` manages data stores only. Read and write FHIR resources through the store's REST endpoint,
+signed with SigV4. Use POST for searches, so patient identifiers stay out of the URL.
 
 ```python
 import boto3
+import requests
+from botocore.auth import SigV4Auth
+from botocore.awsrequest import AWSRequest
 
-def configure_healthlake(region="us-east-1"):
-    """Configure Amazon HealthLake."""
-    return {
-        "client": boto3.client("healthlake", region_name=region),
-        "datastore_id": None  # Set after creation
-    }
-
-def query_imaging_history(config, patient_id):
-    """Query patient imaging history from HealthLake."""
-    response = config["client"].search_by_range(
-        AssetId=patient_id,
-        SearchParameters={
-            "filters": {
-                "DocumentType": {"Value": "DiagnosticReport", "Type": "String"}
-            }
-        }
+def search_reports(region, datastore_id, patient_id):
+    """Search a patient's DiagnosticReport resources."""
+    url = (f"https://healthlake.{region}.amazonaws.com/datastore/{datastore_id}"
+           "/r4/DiagnosticReport/_search")
+    request = AWSRequest(
+        method="POST", url=url, data=f"subject=Patient/{patient_id}",
+        headers={"Content-Type": "application/x-www-form-urlencoded"}
     )
-    return response["Results"]
-```
-
-### Send Imaging Results
-
-```python
-def send_results_to_healthlake(config, patient_id, report_data):
-    """Send radiology report to HealthLake."""
-    config["client"].create_fhir_resource({
-        "ResourceType": "DiagnosticReport",
-        "subject": {"reference": f"Patient/{patient_id}"},
-        "status": "final",
-        "code": {"text": report_data["study_type"]},
-        "conclusion": report_data["impression"]
-    })
-```
-
-## Azure AI Health
-
-### Health NLP Configuration
-
-```python
-AZURE_ENDPOINT = "https://<resource>.cognitiveservices.azure.com"
-
-def configure_azure_health(endpoint, api_key):
-    """Configure Azure AI Health."""
-    return {
-        "endpoint": endpoint,
-        "api_key": api_key
-    }
-
-def extract_medical_entities(config, text):
-    """Extract medical entities from report."""
-    response = requests.post(
-        f"{config['endpoint']}/text/analytics/v3.1/entities/health",
-        headers={
-            "Ocp-Apim-Subscription-Key": config["api_key"],
-            "Content-Type": "application/json"
-        },
-        json={"documents": [{"id": "1", "text": text}]}
-    )
+    SigV4Auth(boto3.Session().get_credentials(), "healthlake", region).add_auth(request)
+    response = requests.post(url, data=request.data, headers=dict(request.headers), timeout=30)
+    response.raise_for_status()
     return response.json()
 ```
 
-## Structured Data Extraction
+Details: [HealthLake FHIR search](https://docs.aws.amazon.com/healthlake/latest/devguide/searching-fhir-resources-post.html)
 
-### Report to Structured Format
+## Batch Work
 
-```python
-EXTRACTION_PROMPT = """Extract structured data from this radiology report:
-
-Report: {report_text}
-
-Extract and format as JSON:
-{{
-    "patient_id": "...",
-    "study_type": "...",
-    "findings": [
-        {{
-            "anatomy": "...",
-            "finding": "...",
-            "size": "...",
-            "location": "..."
-        }}
-    ],
-    "impression": "...",
-    "critical_findings": [...],
-    "recommendations": [...]
-}}"""
-
-def extract_structured(config, report_text):
-    """Extract structured data from report."""
-    prompt = EXTRACTION_PROMPT.format(report_text=report_text)
-    response = query_llm(config, prompt)
-    
-    # Parse JSON from response
-    return json.loads(extract_json(response))
-```
-
-## Clinical Reasoning
-
-### Comparison Analysis
-
-```python
-COMPARISON_PROMPT = """Compare these two CT reports and identify changes:
-
-Current Report:
-{current}
-
-Prior Report:
-{prior}
-
-Identify:
-1. New findings
-2. Resolved findings
-3. Changed findings (with details)
-4. Stable findings
-5. Clinical significance"""
-
-def compare_reports(config, current, prior):
-    """Compare current and prior reports."""
-    prompt = COMPARISON_PROMPT.format(current=current, prior=prior)
-    return query_llm(config, prompt)
-```
-
-### Differential Diagnosis
-
-```python
-DIFFERENTIAL_PROMPT = """Based on these imaging findings, provide differential diagnosis:
-
-Findings: {findings}
-Modality: {modality}
-Clinical history: {history}
-
-For each differential:
-1. Diagnosis
-2. Key supporting features
-3. Most likely ranking
-4. Recommended additional imaging (if needed)"""
-
-def get_differential(config, findings, modality, history):
-    """Get differential diagnosis."""
-    prompt = DIFFERENTIAL_PROMPT.format(
-        findings=findings,
-        modality=modality,
-        history=history
-    )
-    return query_llm(config, prompt)
-```
-
-## Batch Processing
-
-### Bulk Report Analysis
-
-```python
-def batch_analyze_reports(config, reports, batch_size=10):
-    """Analyze multiple reports in batch."""
-    results = []
-    
-    for i in range(0, len(reports), batch_size):
-        batch = reports[i:i + batch_size]
-        batch_results = []
-        
-        for report in batch:
-            try:
-                result = analyze_report(config, report["text"])
-                batch_results.append({
-                    "report_id": report["id"],
-                    "analysis": result
-                })
-            except Exception as e:
-                batch_results.append({
-                    "report_id": report["id"],
-                    "error": str(e)
-                })
-        
-        results.extend(batch_results)
-    
-    return results
-```
+- Settle Privacy for the whole batch first.
+- Test on 20 to 50 reports with known answers before running all of them.
+- Record model, version and prompt with each result.
+- Keep failures separate, and never fill gaps with guesses.
+- Have a person review a random sample, and every critical finding.
 
 ## Best Practices
 
-1. **Validate outputs** - Always review LLM-generated content
-2. **Use appropriate temperature** - Lower (0.2-0.3) for factual analysis
-3. **Provide context** - Include clinical history when available
-4. **Set confidence thresholds** - Flag low-confidence responses
-5. **Monitor for hallucinations** - Verify against source data
+1. A radiologist reviews every output used for patient care.
+2. Ask for quotes from the source, so claims can be checked.
+3. Do not rely on a model's own confidence statement.
+4. Test negation, laterality and measurements, the most harmful errors.
+5. Retest after every model or prompt change.
 
 ## Troubleshooting
 
 | Issue | Solution |
 |-------|----------|
-| Slow responses | Use batch processing |
-| Inaccurate output | Refine prompt with examples |
-| Missing data | Ensure context is complete |
-| Rate limits | Implement backoff strategy |
+| MedLM or Med-PaLM call returns 404 | The model is discontinued; move to a current one |
+| Invented findings | Restrict to the source text and require quotes |
+| Invalid JSON | Shorten the schema, retry once, then flag for manual work |
+| Out of memory | Use the smaller or quantized model |
 
 ## Related Skills
 
 - **radiology-report-analysis**: For report analysis basics
-- **llm-radiology-use**: For LLM integration (this skill)
 - **ai-quality-review**: For output validation
 - **guideline-integration**: For evidence-based recommendations
+- **dataset-preprocessing**: For preparing de-identified data
 
 ## Examples
 
-### Example 1: Analyze Report
+### Example 1: Discontinued Model
 
-```
-Use MedPaLM to analyze this chest CT report
-```
+**User**: Use MedPaLM to analyze this chest CT report
 
-```python
-report = "CT CHEST: 2.5cm mass right upper lobe..."
-analysis = analyze_report(config, report)
-```
+**Agent**: Says that Med-PaLM and MedLM are discontinued and suggests MedGemma locally. Checks whether
+the report contains patient identifiers before it goes anywhere.
 
-### Example 2: Compare Studies
+### Example 2: Cloud Use in Germany
 
-```
-Compare this CT with the prior study from 3 months ago
-```
+**User**: Can we send our reports to a cloud LLM? We are a practice in Germany.
 
-```python
-comparison = compare_reports(
-    config,
-    current="Current report text...",
-    prior="Prior report text..."
-)
-```
-
-### Example 3: Extract Structured Data
-
-```
-Extract findings from this report to structured format
-```
-
-```python
-structured = extract_structured(config, report_text)
-# Returns JSON with findings, measurements, etc.
-```
+**Agent**: Goes through the Privacy table, names what is missing, recommends involving the data
+protection officer, and offers a local model or de-identified test data in the meantime.

@@ -11,12 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guideline region setting (US, DE, EU) in `radiology-context`, used by the screening and guideline skills
 - German (G-BA) and European (ECIBC) screening rules, and EU-TIRADS
 - Regression tests for the Python examples and safety rules in skills
+- Privacy guidance (HIPAA, GDPR, German law) in all skills that handle patient data
+- MedGemma integration doc
 
 ### Changed
 - Lung-RADS updated to v2026 and BI-RADS to v2025
 - Incidental (Fleischner 2017) and screening (Lung-RADS) nodule follow-up are now separate
 - US mammography interval follows USPSTF (every 2 years)
 - Contrast CT instructions no longer ask all patients to fast
+- AI detection, reporting and LLM skills describe how products really connect, instead of undocumented REST APIs
 
 ### Fixed
 - Negated findings no longer trigger critical alerts
@@ -24,6 +27,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AI findings and normal reports are never accepted without radiologist review
 - Concordance calculation, DICOMweb study filters and PubMed date filters
 - Marketplace manifest and validation scripts find skills in category folders
+- CLI test workflow installs all dependencies, including `requests`
+- HealthLake and Azure examples use the documented APIs
+
+### Removed
+- MaxQ AI, Zebra Medical and MedPaLM docs (discontinued products)
+- References to skills that do not exist
+- 99 OneDrive conflict copies (`*-Computer.*`)
 
 ## [1.0.2] - 2026-06-21
 

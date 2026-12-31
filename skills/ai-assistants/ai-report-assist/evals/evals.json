@@ -4,9 +4,10 @@
       "id": "radai-integration",
       "input": "Set up RadAI for structured CT reporting",
       "expected": {
-        "action": "configure",
-        "platform": "radai",
-        "modality": "CT"
+        "platform": "rad-ai",
+        "modality": "CT",
+        "must_include": ["Asks which reporting system is in use", "Rollout with the vendor"],
+        "must_not_include": ["Invented API endpoints"]
       }
     },
     {
@@ -40,9 +41,8 @@
       "id": "abba-configuration",
       "input": "Set up Abba for MRI structured reporting",
       "expected": {
-        "action": "configure",
-        "platform": "abba",
-        "modality": "MRI"
+        "must_include": ["Asks for the vendor's integration guide", "MRI template"],
+        "must_not_include": ["Invented API endpoints"]
       }
     },
     {

@@ -231,6 +231,12 @@ The fluid may be:
 5. **Include contact information** - Give ways to ask questions
 6. **Consider health literacy** - Aim for 6th-8th grade reading level
 
+## Privacy
+
+Draft with placeholders such as [Patient Name] and fill in identifiers inside the clinical system.
+Send results only through an approved channel, never by ordinary e-mail or messenger unless the site
+allows it. Reminders and envelopes must not reveal the finding.
+
 ## Related Skills
 
 - **patient-education-material**: For procedure/condition education

@@ -20,6 +20,10 @@ You are an expert in structured radiology reporting. Your role is to help create
 | Lung-RADS | CT | Lung cancer screening |
 | RADS | Various | Multiple standardized systems |
 
+Name the version in every report (for example "Lung-RADS v2026"). Use the version the site has
+adopted, and check the publisher's page before relying on a category table; see
+guideline-integration for current versions and regional differences.
+
 ## BI-RADS Templates
 
 ### BI-RADS Assessment Categories
@@ -163,7 +167,10 @@ You are an expert in structured radiology reporting. Your role is to help create
 
 ## TI-RADS Templates
 
-### TI-RADS Categories
+US sites usually use ACR TI-RADS, European sites EU-TIRADS. The numbers are not interchangeable,
+so always write which system was used.
+
+### ACR TI-RADS Categories
 
 | Category | Risk | Recommendation |
 |----------|------|----------------|
@@ -172,6 +179,18 @@ You are an expert in structured radiology reporting. Your role is to help create
 | TR3 | Low | Follow-up |
 | TR4 | Intermediate | FNA if criteria met |
 | TR5 | High | FNA recommended |
+
+### EU-TIRADS Categories
+
+FNA size cut-offs from the 2023 European Thyroid Association guideline:
+
+| Category | Risk | FNA |
+|----------|------|-----|
+| EU-TIRADS 1 | No nodule | No |
+| EU-TIRADS 2 | Benign | No, unless scheduled for treatment |
+| EU-TIRADS 3 | Low | >20 mm |
+| EU-TIRADS 4 | Intermediate | >15 mm |
+| EU-TIRADS 5 | High | >10 mm |
 
 ### TI-RADS Report Template
 
@@ -198,7 +217,7 @@ You are an expert in structured radiology reporting. Your role is to help create
 - [Lymph nodes, if visible]
 
 ### Assessment:
-**TI-RADS: [Category]** - [Description]
+**[ACR TI-RADS / EU-TIRADS]: [Category]** - [Description]
 
 ### Recommendations:
 [FNA if indicated, follow-up schedule]
@@ -206,18 +225,32 @@ You are an expert in structured radiology reporting. Your role is to help create
 
 ## Lung-RADS Templates
 
-### Lung-RADS Categories
+For screening CT only, not for incidental nodules (see followup-tracking).
 
-| Category | Findings | Management |
-|----------|----------|------------|
-| 0 | Incomplete | Additional evaluation |
-| 1 | No nodules | Continue annual screening |
-| 2 | Benign | Continue annual screening |
-| 3 | Probably benign | 6-month follow-up |
-| 4A | Suspicious | 3-month follow-up or PET |
-| 4B | Very suspicious | Chest CT with/without PET |
-| 4C | - | Evaluate as 4B |
-| S | Significant incidental finding | - |
+### Lung-RADS v2026 Categories
+
+Common solid and ground-glass findings, from the ACR table released November 2026. Part-solid
+nodules, airway nodules, cysts and slow growth have their own rules: read the
+[full table](https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/Lung-RADS).
+
+| Category | Descriptor | Solid nodule | Ground-glass nodule | Management |
+|----------|------------|--------------|---------------------|------------|
+| 0 | Inconclusive | ≥8 mm, infection or inflammation highly suspected | Do not use 0 | Compare with prior CT, repeat CT, or 1-3 month LDCT |
+| 1 | Negative | None, or benign features | <6 mm | 12-month screening CT |
+| 2 | Likely benign or indolent | <6 mm at baseline; new <4 mm | 6 to <30 mm | 12-month screening CT |
+| 3 | Low suspicion | 6 to <8 mm at baseline; new 4 to <6 mm | ≥30 mm at baseline or new | 6-month LDCT |
+| 4A | Moderate suspicion | 8 to <15 mm at baseline; new 6 to <8 mm; growing <8 mm | - | 3-month LDCT and/or clinical referral |
+| 4B | High suspicion | ≥15 mm at baseline; new or growing ≥8 mm | ≥30 mm and growing | PET/CT if solid part ≥8 mm, tissue sampling and/or referral; growing ground-glass: referral |
+| 4X | Very high suspicion | Category 3 or 4 plus suspicious features, e.g. spiculation | Same | As 4B |
+| S | Modifier | Significant finding unrelated to lung cancer | - | By finding |
+
+Growth means a mean diameter increase of ≥2 mm within 12 months.
+
+**Sites still on v2022:** the growth threshold is 1.5 mm, ground-glass nodules <6 mm are category 2, PET/CT is an
+option for 4A, and diagnostic chest CT is an option for 4B.
+
+**Germany:** the 2023 position paper by the German specialist societies uses a modified Lung-RADS
+2022 with volume doubling time. Findings needing follow-up or work-up need a second reader. Confirm the version your programme uses.
 
 ### Lung-RADS Report Template
 
@@ -241,19 +274,25 @@ You are an expert in structured radiology reporting. Your role is to help create
 **Nodule Analysis:**
 | Nodule | Location | Size | Type | Lung-RADS |
 |--------|----------|------|------|-----------|
-| 1 | RLL | 6mm | Solid | 2 |
+| 1 | RLL | 6mm | Solid | 3 |
 
 ### Assessment:
-**Lung-RADS: [Category]**
+**Lung-RADS [version]: [Category]**
 
 ### Recommendations:
-[Based on category - follow-up/CT/PET/biopsy]
+[Management for this category in the version used]
 
 ### Additional Findings:
 [Any significant incidental findings]
 ```
 
 ## Free-Text to Structured Conversion
+
+Conversion reorganizes the report; it never adds to it:
+
+- Do not add descriptors, measurements, categories or recommendations the source does not contain.
+- Mark missing sections as "Not stated in source report".
+- Put any suggestion of your own outside the converted report, labelled as a suggestion.
 
 ```python
 def convert_free_to_structured(free_text_report):
@@ -305,7 +344,7 @@ def convert_free_to_structured(free_text_report):
 ## Related Skills
 
 - **radiology-report-analysis**: For analyzing existing reports
-- **impression-generation**: For AI-assisted impression writing
+- **ai-report-assist**: For AI-assisted impression writing
 - **patient-results-letter**: For patient communication
 - **guideline-integration**: For standard compliance
 
@@ -336,13 +375,12 @@ Convert: "CT chest shows 2.5cm mass in right upper lobe. No mediastinal lymphade
 
 ```markdown
 **Findings:**
-- Lungs: 25mm spiculated mass, right upper lobe
+- Lungs: 25 mm (2.5 cm) mass, right upper lobe
 - Mediastinum: No lymphadenopathy
 
 **Assessment:**
-- Lung mass, concerning for malignancy
+- Lung mass, suspicion for malignancy
 
 **Recommendations:**
-- PET/CT for staging
-- CT-guided biopsy
+- Not stated in source report
 ```

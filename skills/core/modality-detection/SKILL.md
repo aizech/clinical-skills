@@ -244,7 +244,6 @@ Which modality do you mean?
 
 - **pacs-workflow**: For querying PACS with modality filters
 - **dicom-web-query**: For retrieving DICOM metadata
-- **filesystem-imaging**: For analyzing local imaging files
 - **radiology-context**: For understanding user's imaging environment
 
 ## Examples

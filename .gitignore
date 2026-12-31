@@ -32,6 +32,10 @@ build/
 .DS_Store
 **/.DS_Store
 
+# OneDrive conflict copies
+*-Computer
+*-Computer.*
+
 # macOS / iCloud duplicate files
 * 2.*
 * 2/

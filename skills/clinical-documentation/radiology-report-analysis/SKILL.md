@@ -366,11 +366,17 @@ Follow-up Needed: Yes
 Quality: Acceptable
 ```
 
+## Privacy
+
+Reports identify patients, also in free text. Work on de-identified text where possible, repeat
+identifiers only when needed, and do not send a report to an outside service unless the site has
+approved it; see Privacy in llm-radiology-use.
+
 ## Related Skills
 
 - **structured-reporting**: For structured report templates
-- **impression-generation**: For AI-assisted impression writing
-- **findings-extraction**: For detailed data extraction
+- **ai-report-assist**: For AI-assisted impression writing
+- **llm-radiology-use**: For extraction with an LLM
 - **patient-results-letter**: For patient-friendly communication
 - **followup-tracking**: For managing incidental findings
 

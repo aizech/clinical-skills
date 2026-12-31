@@ -1,72 +1,29 @@
-# RadAI Reporting Integration
+# Rad AI Integration
 
-AI-assisted radiology reporting platform.
+AI-assisted radiology reporting.
 
-## Connection
+| Product | Function |
+|---------|----------|
+| Impressions | Drafts the impression from dictated findings |
+| Reporting | Speech recognition, structured reports and quality checks |
 
-```yaml
-api_base: https://api.radai.ai/v1
-api_key: ${RADAI_API_KEY}
-organization_id: ${RADAI_ORG_ID}
-```
+## How It Connects
 
-## Authentication
+Impressions runs as a desktop client next to reporting systems such as PowerScribe and Fluency.
+Reporting works with PACS, RIS and EHR and is set up by the vendor. Do not assume a public REST API.
 
-Bearer token: `Authorization: Bearer {api_key}`
+## What to Prepare
 
-## Key Endpoints
+- Reporting system and version, workstation rollout
+- Report templates and house style
+- Which sections AI may draft
+- Data protection: contract, hosting region, use of historical reports for personalization
 
-### Study Management
-```bash
-# Submit study for AI assist
-POST /studies
-{
-  "study_uid": "1.2.3.4.5",
-  "modality": "CT",
-  "body_part": "CHEST",
-  "accession_number": "ACC123"
-}
+A radiologist reviews, edits and signs every report.
 
-# Get AI findings
-GET /studies/{study_id}/findings
-```
+## References
 
-### Report Integration
-```bash
-# Submit finalized report
-POST /studies/{study_id}/reports
-{
-  "report_text": "...",
-  "radiologist_id": "...",
-  "signed_at": "2024-01-15T10:30:00Z"
-}
+- [Rad AI Reporting](https://www.radai.com/reporting)
+- [FAQ](https://www.radai.com/faq)
 
-# Get report quality score
-GET /studies/{study_id}/quality
-```
-
-### Analytics
-```bash
-# Get department metrics
-GET /analytics/department
-{
-  "date_from": "2024-01-01",
-  "date_to": "2024-01-31",
-  "group_by": "radiologist"
-}
-```
-
-## Rate Limits
-
-Standard: 100 requests/minute. Enterprise: Custom limits.
-
-## Tool Registration
-
-```json
-{
-  "name": "radai_reporting",
-  "description": "AI-assisted radiology reporting and analytics",
-  "category": "ai_reporting",
-  "endpoints": ["study_submit", "findings_retrieve", "report_submit", "analytics"]
-}
-```
+Last checked: December 2026

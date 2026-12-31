@@ -54,10 +54,9 @@ Alternative locations checked in order:
   },
   "modalities": ["CT", "MRI", "X-ray", "Ultrasound"],
   "ai_tools": {
-    "enabled": ["aidoc", "radai", "clara"],
+    "enabled": ["aidoc", "rad-ai"],
     "config": {
-      "aidoc": { "api_key": "env:AIDOC_API_KEY" },
-      "radai": { "api_key": "env:RADAI_API_KEY" }
+      "aidoc": { "dicom_node": "AIDOC", "patient_data_approved": true }
     }
   },
   "workflow": {
@@ -66,6 +65,7 @@ Alternative locations checked in order:
     "notification_email": "radiology@example.com"
   },
   "preferences": {
+    "guideline_region": "US|DE|EU",
     "timezone": "America/New_York",
     "date_format": "YYYY-MM-DD",
     "units": "metric"
@@ -92,7 +92,8 @@ Initialize radiology context with:
 3. Ask for modalities used
 4. Ask for EHR type (optional)
 5. Ask for AI tools (optional)
-6. Create context file
+6. Ask for the guideline region (US, DE or EU)
+7. Create context file
 
 ### Update Context
 
@@ -111,6 +112,7 @@ Update radiology context:
 - `set ehr <type> <url>`
 - `add ai <ai_tool>`
 - `update workflow <setting> <value>`
+- `set region <US|DE|EU>`
 
 ### Display Context
 
@@ -229,36 +231,29 @@ Add specific scanner types:
 
 ## AI Tool Configuration
 
-Supported AI platforms:
+Record which AI products are in use, so other skills give matching advice:
 
-| Platform | Skill Reference | API Env Var |
-|----------|----------------|-------------|
-| Aidoc | ai-detection-pipeline | AIDOC_API_KEY |
-| RadAI | ai-report-assist | RADAI_API_KEY |
-| Nvidia Clara | ai-detection-pipeline | CLARA_API_KEY |
-| Zebra Medical | ai-detection-pipeline | ZEBRA_API_KEY |
-| MaxQ AI | ai-detection-pipeline | MAXQ_API_KEY |
-| Qure AI | ai-detection-pipeline | QURE_API_KEY |
-| MedPaLM | llm-radiology-use | MEDPALM_API_KEY |
-| HealthLake | llm-radiology-use | HEALTHLAKE_KEY |
+| Product | Skill |
+|---------|-------|
+| Aidoc, Qure.ai, own MONAI models | ai-detection-pipeline |
+| Rad AI | ai-report-assist |
+| MedGemma, Azure Text Analytics for health, AWS HealthLake | llm-radiology-use |
 
 ```json
 {
   "ai_tools": {
-    "enabled": ["aidoc", "radai"],
+    "enabled": ["aidoc", "medgemma"],
     "config": {
-      "aidoc": {
-        "endpoint": "https://api.aidoc.com",
-        "api_key": "env:AIDOC_API_KEY"
-      },
-      "radai": {
-        "endpoint": "https://api.radai.ai",
-        "api_key": "env:RADAI_API_KEY"
-      }
+      "aidoc": { "dicom_node": "AIDOC", "contact": "PACS administrator" },
+      "medgemma": { "endpoint": "http://localhost:8000", "patient_data_approved": false }
     }
   }
 }
 ```
+
+Most clinical AI products connect through DICOM or HL7, so store the DICOM node name, not an API key.
+`patient_data_approved` records whether the site allows identifiable data in that tool. Treat a
+missing value as false.
 
 ## EHR Integration
 
@@ -295,6 +290,11 @@ Supported AI platforms:
   }
 }
 ```
+
+## Guideline Region
+
+`preferences.guideline_region` selects the clinical guidelines other skills apply, such as USPSTF
+(US) or G-BA (DE) for screening. Do not guess it from language or timezone. If it is missing, ask.
 
 ## Error Handling
 
@@ -354,7 +354,6 @@ Please provide the DCM4CHEE URL:
 
 - **pacs-workflow**: For PACS-specific queries
 - **dicom-web-query**: For DICOMweb operations
-- **hl7-fhir-radiology**: For EHR integration
 - **ai-detection-pipeline**: For AI tool configuration
 - **llm-radiology-use**: For LLM configuration
 
