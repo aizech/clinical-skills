@@ -9,8 +9,8 @@ Guidelines for AI agents working in this repository. For contributing guidelines
 - **Creator**: Corpus Analytica
 - **Focus**: Radiological Analytics
 - **License**: MIT
-- **Version**: 1.0.1 (2026-04-04)
-- **Status**: 26 skills, 30+ integration docs, 12 CLI tools, 85 tests
+- **Version**: 1.1.0 (2026-12-31)
+- **Status**: 26 skills, 29 integration docs, 12 CLI tools, 159 tests
 
 ## Repository Structure
 
