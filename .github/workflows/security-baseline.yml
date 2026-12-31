@@ -21,6 +21,10 @@ on:
     - cron: '0 0 * * *'  # Daily at midnight
   workflow_dispatch:
 
+concurrency:
+  group: main-auto-commit
+  cancel-in-progress: false
+
 jobs:
   security-baseline:
     runs-on: ubuntu-latest
@@ -36,6 +40,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      - name: Sync with remote main
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
 
       - name: Run security baseline check
         run: node .github/scripts/security-baseline.js security-report.json
@@ -58,9 +69,6 @@ jobs:
         with:
           commit_message: "ci: update security report"
           file_pattern: "security-report.json"
-          push_options: '--force-with-lease'
-          skip_dirty_check: false
-          skip_fetch: false
 
   report:
     needs: security-baseline
