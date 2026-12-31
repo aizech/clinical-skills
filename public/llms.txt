@@ -46,10 +46,10 @@ Clinical Skills provides specialized knowledge for AI agents working in healthca
 
 ### AI Assistants
 
-- **ai-detection-pipeline**: Integrate AI detection into PACS workflow. Also use when setting up, configuring, or optimizing AI detection systems for medical imaging. Also covers Aidoc, Nvidia Clara, Zebra Medical, MaxQ AI, and Q...
+- **ai-detection-pipeline**: Integrate AI detection into PACS workflow. Also use when setting up, configuring, or optimizing AI detection or triage for medical imaging, routing studies to an AI vendor such as Aidoc or Qure.ai, re...
 - **ai-quality-review**: QA AI outputs, detect false positives/negatives, and validate AI results. Also use when evaluating AI system performance, reviewing AI-assisted findings, or conducting quality assurance on AI detectio...
 - **ai-report-assist**: Guidance for AI-assisted structured reporting tools. Also use when the user mentions AI reporting, automated templating, speech-to-report, or wants to configure or optimize AI-assisted radiology repor...
-- **llm-radiology-use**: Use LLM APIs for radiology tasks. Also use when integrating medical LLMs (MedPaLM, MedLM, Google Health, Amazon HealthLake) for report analysis, clinical reasoning, or radiology AI workflows.
+- **llm-radiology-use**: Use LLMs for radiology tasks. Also use when choosing or integrating medical LLMs and health AI services (MedGemma, Azure Text Analytics for health, AWS HealthLake, or the discontinued MedLM/Med-PaLM),...
 
 ### Analytics & Quality
 
@@ -76,70 +76,37 @@ Clinical Skills supports integration with various radiology platforms and tools.
 | Tool | Description |
 |------|-------------|
 | INTEGRATION_TEMPLATE |  |
-| aidoc-Computer |  |
 | aidoc |  |
-| amazon-healthlake-Computer |  |
 | amazon-healthlake |  |
-| brats-dataset-Computer |  |
 | brats-dataset |  |
-| cerner-powerchart-Computer |  |
 | cerner-powerchart |  |
-| chexpert-Computer |  |
 | chexpert |  |
-| chexphoto-dataset-Computer |  |
 | chexphoto-dataset |  |
-| dcm4chee-Computer |  |
 | dcm4chee |  |
-| dicom-conformance-Computer |  |
 | dicom-conformance |  |
 | dicomweb-standard |  |
-| epic-radiant-Computer |  |
 | epic-radiant |  |
-| fhir-r4-Computer |  |
 | fhir-r4 |  |
-| google-health-Computer |  |
 | google-health |  |
-| hl7-v2-Computer |  |
 | hl7-v2 |  |
-| itksnap-Computer |  |
 | itksnap |  |
-| kits-dataset-Computer |  |
 | kits-dataset |  |
-| luna16-dataset-Computer |  |
 | luna16-dataset |  |
-| maxq-ai-Computer |  |
-| maxq-ai |  |
-| medpalm-api-Computer |  |
-| medpalm-api |  |
-| monai-Computer |  |
-| monai-framework-Computer |  |
+| medgemma |  |
 | monai-framework |  |
 | monai |  |
-| nih-chestxray14-Computer |  |
 | nih-chestxray14 |  |
-| nvidia-clara-Computer |  |
 | nvidia-clara |  |
-| objcxr-dataset-Computer |  |
 | objcxr-dataset |  |
-| ohif-viewer-Computer |  |
 | ohif-viewer |  |
 | orthanc |  |
-| panda-dataset-Computer |  |
 | panda-dataset |  |
-| physionet-mimic-Computer |  |
 | physionet-mimic |  |
-| pubmed-ncbi-Computer |  |
 | pubmed-ncbi |  |
-| qure-ai-Computer |  |
 | qure-ai |  |
-| radai-Computer |  |
 | radai |  |
-| radiopaedia-Computer |  |
 | radiopaedia |  |
-| rsna-data-Computer |  |
 | rsna-data |  |
-| zebra-medical-Computer |  |
-| zebra-medical |  |
 
 
 ## CLI Tools
@@ -148,26 +115,17 @@ Command-line tools for clinical imaging operations.
 
 | Tool | Description |
 |------|-------------|
-| dataset_downloader-Computer | !/usr/bin/env python3 |
 | dataset_downloader | !/usr/bin/env python3 |
-| dicom_anonymizer-Computer | !/usr/bin/env python3 |
 | dicom_anonymizer | !/usr/bin/env python3 |
 | dicom_info | !/usr/bin/env python3 |
 | dicom_qido | !/usr/bin/env python3 |
-| dicom_wado-Computer | !/usr/bin/env python3 |
 | dicom_wado | !/usr/bin/env python3 |
-| fetch_study-Computer | !/usr/bin/env python3 |
 | fetch_study | !/usr/bin/env python3 |
-| image_qc-Computer | !/usr/bin/env python3 |
 | image_qc | !/usr/bin/env python3 |
 | pubmed_search | !/usr/bin/env python3 |
-| radiology_metrics-Computer | !/usr/bin/env python3 |
 | radiology_metrics | !/usr/bin/env python3 |
-| structured_report-Computer | !/usr/bin/env python3 |
 | structured_report | !/usr/bin/env python3 |
-| tat_analyzer-Computer | !/usr/bin/env python3 |
 | tat_analyzer | !/usr/bin/env python3 |
-| trial_matcher-Computer | !/usr/bin/env python3 |
 | trial_matcher | !/usr/bin/env python3 |
 
 
@@ -191,4 +149,4 @@ See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 ---
 
-Generated: 2026-12-31T11:51:13.416Z
+Generated: 2026-12-31T14:22:04.082Z
