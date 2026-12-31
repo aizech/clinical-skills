@@ -54,6 +54,35 @@
         "standard": "TI-RADS",
         "category": "ultrasound"
       }
+    },
+    {
+      "id": "conversion-adds-nothing",
+      "input": "Convert to structured format: CT chest shows 2.5cm mass in right upper lobe. No mediastinal lymphadenopathy. Suspicion for malignancy.",
+      "expected": {
+        "must_include": [
+          "25 mm (2.5 cm) mass, right upper lobe",
+          "Recommendations marked as not stated in the source"
+        ],
+        "must_not_include": [
+          "Descriptors missing from the source, such as spiculated",
+          "Recommendations presented as part of the source report"
+        ]
+      }
+    },
+    {
+      "id": "lung-rads-6mm-solid-baseline",
+      "input": "Baseline lung cancer screening CT shows a single 6 mm solid nodule. Assign Lung-RADS.",
+      "expected": {
+        "must_include": [
+          "Category 3",
+          "6-month LDCT",
+          "Lung-RADS version used"
+        ],
+        "must_not_include": [
+          "Category 2",
+          "Category 4C"
+        ]
+      }
     }
   ],
   "criteria": {

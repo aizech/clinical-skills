@@ -1,6 +1,6 @@
-# Google Health AI Integration
+# Google Cloud Healthcare API Integration
 
-Medical imaging AI via Google Cloud Healthcare API.
+Managed storage for DICOM, FHIR and HL7 v2 data. It stores and serves data; it does not interpret images.
 
 ## Connection
 
@@ -38,22 +38,15 @@ GET https://healthcare.googleapis.com/v1/.../dicomWeb/studies/{uid}/metadata
 ### FHIR Resources
 ```bash
 # Patient lookup
-GET /fhir/Patient?identifier={mrn}
+GET https://healthcare.googleapis.com/v1/.../fhirStores/{store}/fhir/Patient?identifier={mrn}
 
 # ImagingStudy
-GET /fhir/ImagingStudy?patient={patient_id}
+GET https://healthcare.googleapis.com/v1/.../fhirStores/{store}/fhir/ImagingStudy?patient={patient_id}
 ```
 
-## Vertex AI Integration
+## AI Models
 
-### Medical Imaging API
-```bash
-# Submit for AI analysis
-curl -X POST \
-  "https://vision.googleapis.com/v1/projects/{project}/locations/{location}/publishers/google/models/cxr_interpretation:predict" \
-  -H "Authorization: Bearer $(gcloud auth print-access-token)" \
-  -d @request.json
-```
+For medical text and images, see [medgemma.md](medgemma.md).
 
 ## BigQuery Analytics
 ```bash
@@ -66,16 +59,15 @@ bq query --use_legacy_sql=false \
 
 ## Rate Limits
 
-- Healthcare API: 1000 requests/minute
-- Vertex AI: Varies by model tier
+Quotas depend on project and region; see the Google Cloud console.
 
 ## Tool Registration
 
 ```json
 {
   "name": "google_health",
-  "description": "Google Cloud Healthcare API and Vertex AI medical imaging",
-  "category": "ai_platform",
-  "endpoints": ["dicomweb", "fhir", "vertex_inference", "bigquery"]
+  "description": "Google Cloud Healthcare API for DICOM and FHIR data",
+  "category": "health_data",
+  "endpoints": ["dicomweb", "fhir", "bigquery"]
 }
 ```

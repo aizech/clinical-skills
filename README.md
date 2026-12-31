@@ -39,19 +39,19 @@ Skills reference each other and build on shared context. The `radiology-context`
 ├──────────┤ ├──────────┤ ├──────────┤ ├────────────┤ ├──────────┤ ├─────────────┤ ├───────────┤
 │modality  │ │report    │ │results   │ │pacs-work   │ │ai-report │ │pubmed-search│ │radiology  │
 │detect    │ │analysis  │ │letter    │ │dicom-web   │ │assist    │ │guideline    │ │metrics    │
-│imaging   │ │struct    │ │imaging   │ │hl7-fhir    │ │ai-detect │ │radiology    │ │image      │
-│study     │ │report    │ │referral  │ │filesystem  │ │pipeline  │ │research     │ │quality    │
-│review    │ │impression│ │followup  │ │            │ │llm-radiol│ │cross-ref    │ │audit      │
-│          │ │findings  │ │care-gap  │ │            │ │use       │ │linking      │ │report     │
-│          │ │extract   │ │closure   │ │            │ │ai-quality│ │             │ │quality    │
+│imaging   │ │struct    │ │imaging   │ │            │ │ai-detect │ │radiology    │ │image      │
+│study     │ │report    │ │referral  │ │            │ │pipeline  │ │research     │ │quality    │
+│review    │ │          │ │followup  │ │            │ │llm-radiol│ │cross-ref    │ │audit      │
+│          │ │          │ │care-gap  │ │            │ │use       │ │linking      │ │report     │
+│          │ │          │ │closure   │ │            │ │ai-quality│ │             │ │quality    │
 │          │ │          │ │          │ │            │ │review    │ │             │ │review     │
 └────┬─────┘ └────┬─────┘ └────┬─────┘ └─────┬──────┘ └────┬─────┘ └──────┬──────┘ └─────┬─────┘
      │            │            │             │             │              │              │
      └────────────┴─────┬──────┴─────────────┴─────────────┴──────────────┴──────────────┘
                         │
          Skills cross-reference each other:
-           report-analysis ↔ structured-reporting ↔ findings-extraction
-           pacs-workflow ↔ dicom-web-query ↔ filesystem-imaging
+           report-analysis ↔ structured-reporting
+           pacs-workflow ↔ dicom-web-query
            ai-detection-pipeline ↔ ai-quality-review ↔ llm-radiology-use
            pubmed-search ↔ guideline-integration ↔ cross-reference-linking
            followup-tracking ↔ care-gap-closure ↔ patient-results-letter
@@ -301,7 +301,7 @@ Browse **30+ integration docs** covering PACS, EHR, AI platforms, datasets, and 
 |----------|--------------|
 | **PACS** | Orthanc, dcm4chee, OHIF Viewer |
 | **EHR** | Epic Radiant, Cerner PowerChart |
-| **AI Platforms** | Aidoc, Nvidia Clara, Zebra Medical, RadAI |
+| **AI Platforms** | Aidoc, Qure.ai, NVIDIA, Rad AI, MedGemma |
 | **Datasets** | RSNA, NIH ChestX-ray14, MIMIC, CheXpert |
 
 See [tools/REGISTRY.md](tools/REGISTRY.md) for the complete catalog and integration template.
@@ -312,35 +312,28 @@ See [tools/REGISTRY.md](tools/REGISTRY.md) for the complete catalog and integrat
 
 - `modality-detection` - Auto-detect imaging modality
 - `radiology-context` - User environment configuration
-- `product-context` - Clinical context management
 
 ### Clinical Documentation
 
 - `radiology-report-analysis` - Report analysis and review
 - `structured-reporting` - Standardized report templates
-- `impression-generation` - AI-assisted impression writing
-- `findings-extraction` - Structured data extraction
 - `imaging-study-review` - Systematic study review
 
 ### Patient Communication
 
 - `patient-results-letter` - Patient-friendly result letters
 - `patient-education-material` - Patient education content
-- `referral-response` - Referral response communications
 
 ### Workflow Coordination
 
 - `imaging-referral` - Imaging referral management
 - `followup-tracking` - Follow-up and reminder workflows
 - `care-gap-closure` - Care gap optimization
-- `protocol-optimization` - Protocol selection guidance
 
 ### Platform Integration
 
 - `pacs-workflow` - PACS interaction and worklists
 - `dicom-web-query` - DICOMweb REST operations
-- `hl7-fhir-radiology` - HL7/FHIR integration
-- `filesystem-imaging` - Local file handling
 
 ### AI Assistants
 
@@ -367,7 +360,6 @@ See [tools/REGISTRY.md](tools/REGISTRY.md) for the complete catalog and integrat
 - `radiology-dataset-guide` - Public dataset access
 - `dataset-preprocessing` - Data preparation
 - `model-validation` - AI model testing
-- `filesystem-imaging` - Local data handling
 
 ## Resources
 

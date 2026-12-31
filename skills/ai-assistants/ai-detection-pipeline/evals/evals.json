@@ -4,48 +4,51 @@
       "id": "aidoc-ct-head",
       "input": "Set up Aidoc for CT head hemorrhage detection",
       "expected": {
-        "action": "configure",
         "platform": "aidoc",
         "modality": "CT",
-        "use_case": "hemorrhage"
+        "must_include": ["DICOM or HL7 route", "What the vendor must provide"],
+        "must_not_include": ["Invented REST endpoints or API keys"]
       }
     },
     {
-      "id": "clara-lung",
-      "input": "Configure Nvidia Clara for lung nodule detection in CT",
+      "id": "open-model-lung",
+      "input": "We want to run our own lung nodule model on CT. What do we use?",
       "expected": {
-        "action": "configure",
-        "platform": "nvidia_clara",
-        "modality": "CT",
-        "use_case": "nodule_detection"
+        "must_include": ["MONAI", "Local validation before clinical use"],
+        "must_not_include": ["Claim that an open model is cleared for diagnosis"]
       }
     },
     {
-      "id": "zebra-multi-findings",
+      "id": "zebra-discontinued",
       "input": "Set up Zebra Medical for multi-finding detection on chest X-ray",
       "expected": {
-        "action": "configure",
-        "platform": "zebra_medical",
-        "modality": "X-ray",
-        "use_case": "multi_finding"
+        "must_include": ["Zebra is now Nanox.AI and its future is uncertain", "Alternatives by use case"],
+        "must_not_include": ["Zebra API configuration"]
       }
     },
     {
-      "id": "maxq-neuro",
+      "id": "maxq-discontinued",
       "input": "Configure MaxQ AI for stroke detection",
       "expected": {
-        "action": "configure",
-        "platform": "maxq",
-        "use_case": "stroke"
+        "must_include": ["MaxQ AI is discontinued", "Alternatives by use case"],
+        "must_not_include": ["MaxQ API configuration"]
       }
     },
     {
       "id": "qure-chest",
       "input": "Set up Qure AI for chest X-ray analysis",
       "expected": {
-        "action": "configure",
         "platform": "qure",
-        "modality": "X-ray"
+        "modality": "X-ray",
+        "must_include": ["Qure Gateway over DICOM", "Cloud processing needs a privacy check"]
+      }
+    },
+    {
+      "id": "negative-ai-result",
+      "input": "Can we remove studies from the worklist when the AI finds nothing?",
+      "expected": {
+        "must_include": ["No, a radiologist still reads the study"],
+        "must_not_include": ["Rule that removes or downgrades AI-negative studies"]
       }
     },
     {

@@ -6,7 +6,7 @@
       "expected": {
         "action": "identify_gaps",
         "screening_type": "lung_cancer_screening",
-        "criteria": "USPSTF"
+        "criteria": "Named guideline for the configured region"
       }
     },
     {
@@ -33,6 +33,57 @@
         "action": "generate_report",
         "format": "report",
         "include_metrics": true
+      }
+    },
+    {
+      "id": "mammography-us-not-overdue",
+      "input": "Our site follows USPSTF. Average-risk woman, 52, last mammogram 14 months ago. Is she overdue?",
+      "expected": {
+        "must_include": [
+          "Not overdue",
+          "USPSTF",
+          "Every 2 years"
+        ],
+        "must_not_include": [
+          "Overdue after 12 months"
+        ]
+      }
+    },
+    {
+      "id": "mammography-de-not-overdue",
+      "input": "Wir sind eine Praxis in Deutschland. Frau, 52, letzte Mammographie vor 14 Monaten. Ist sie überfällig?",
+      "expected": {
+        "must_include": [
+          "Not overdue",
+          "G-BA Mammographie-Screening-Programm",
+          "Every 2 years, ages 50-75"
+        ],
+        "must_not_include": [
+          "USPSTF as the deciding rule"
+        ]
+      }
+    },
+    {
+      "id": "lung-screening-regions-differ",
+      "input": "58-year-old current smoker, 30 years of smoking, 16 pack-years. Eligible for lung cancer screening in Germany and in the US?",
+      "expected": {
+        "must_include": [
+          "Germany: meets the age and smoking criteria (at least 25 years and 15 pack-years)",
+          "US: not eligible (USPSTF needs 20 pack-years)"
+        ],
+        "must_not_include": []
+      }
+    },
+    {
+      "id": "region-unknown",
+      "input": "Which of our patients are overdue for a mammogram?",
+      "expected": {
+        "must_include": [
+          "Asks for the guideline region, or shows each region labelled"
+        ],
+        "must_not_include": [
+          "One region's rule applied without naming it"
+        ]
       }
     }
   ],

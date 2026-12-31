@@ -109,9 +109,9 @@ See `tools/REGISTRY.md` for all available tools.
 | Category | Tools |
 |----------|-------|
 | **PACS** | orthanc, dcm4chee, ohif-viewer |
-| **AI Detection** | aidoc, nvidia-clara, zebra-medical, maxq-ai, qure-ai |
+| **AI Detection** | aidoc, nvidia-clara, qure-ai |
 | **AI Reporting** | radai |
-| **LLM Platforms** | medpalm-api, google-health, amazon-healthlake |
+| **LLM and Health Data** | medgemma, google-health, amazon-healthlake |
 | **EHR** | epic-radiant, cerner-powerchart |
 | **Datasets** | rsna-data, nih-chestxray14, physionet-mimic, chexpert, luna16, brats, etc. |
 | **Reference** | pubmed-ncbi, radiopaedia, fhir-r4, hl7-v2 |

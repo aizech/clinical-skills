@@ -344,7 +344,7 @@ def convert_free_to_structured(free_text_report):
 ## Related Skills
 
 - **radiology-report-analysis**: For analyzing existing reports
-- **impression-generation**: For AI-assisted impression writing
+- **ai-report-assist**: For AI-assisted impression writing
 - **patient-results-letter**: For patient communication
 - **guideline-integration**: For standard compliance
 

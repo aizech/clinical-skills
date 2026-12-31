@@ -28,17 +28,15 @@ Quick reference for AI agents to discover clinical imaging tools, AI platforms, 
 | epic-radiant | EHR | ✓ | - | [epic-radiant.md](integrations/epic-radiant.md) |
 | cerner-powerchart | EHR | ✓ | - | [cerner-powerchart.md](integrations/cerner-powerchart.md) |
 | **AI Detection** |||||
-| aidoc | AI Detection | ✓ | - | [aidoc.md](integrations/aidoc.md) |
-| nvidia-clara | AI Detection | ✓ | - | [nvidia-clara.md](integrations/nvidia-clara.md) |
-| zebra-medical | AI Detection | ✓ | - | [zebra-medical.md](integrations/zebra-medical.md) |
-| maxq-ai | AI Detection | ✓ | - | [maxq-ai.md](integrations/maxq-ai.md) |
-| qure-ai | AI Detection | ✓ | - | [qure-ai.md](integrations/qure-ai.md) |
+| aidoc | AI Detection | - | - | [aidoc.md](integrations/aidoc.md) |
+| nvidia-clara | AI Development | ✓ | - | [nvidia-clara.md](integrations/nvidia-clara.md) |
+| qure-ai | AI Detection | - | - | [qure-ai.md](integrations/qure-ai.md) |
 | **AI Reporting** |||||
-| radai | AI Reporting | ✓ | - | [radai.md](integrations/radai.md) |
-| **LLM Platforms** |||||
-| medpalm-api | LLM | ✓ | - | [medpalm-api.md](integrations/medpalm-api.md) |
-| google-health | LLM | ✓ | - | [google-health.md](integrations/google-health.md) |
-| amazon-healthlake | LLM | ✓ | - | [amazon-healthlake.md](integrations/amazon-healthlake.md) |
+| radai | AI Reporting | - | - | [radai.md](integrations/radai.md) |
+| **LLM and Health Data Platforms** |||||
+| medgemma | LLM | - | - | [medgemma.md](integrations/medgemma.md) |
+| google-health | Health Data | ✓ | - | [google-health.md](integrations/google-health.md) |
+| amazon-healthlake | Health Data | ✓ | - | [amazon-healthlake.md](integrations/amazon-healthlake.md) |
 | **Datasets** |||||
 | rsna-data | Dataset | ✓ | ✓ | [rsna-data.md](integrations/rsna-data.md) |
 | nih-chestxray14 | Dataset | ✓ | ✓ | [nih-chestxray14.md](integrations/nih-chestxray14.md) |
@@ -94,13 +92,13 @@ RESTful DICOM operations for query, retrieve, and storage.
 
 AI-powered medical imaging detection for triage and diagnosis assistance.
 
-| Platform | Focus Areas | Modality | FDA Cleared |
-|----------|-------------|----------|:-----------:|
-| **Aidoc** | Hemorrhage, PE, C-spine | CT | ✓ |
-| **Nvidia Clara** | Multi-modal detection | CT, MRI, X-ray | ✓ |
-| **Zebra Medical** | Multi-finding, chest | X-ray, CT | ✓ |
-| **MaxQ AI** | Neuro, PE detection | CT | ✓ |
-| **Qure AI** | Chest, head analysis | X-ray, CT | ✓ |
+Clearance applies to single algorithms, versions and countries. Check it with the vendor.
+
+| Platform | Focus Areas | Modality |
+|----------|-------------|----------|
+| **Aidoc** | Triage of acute findings | CT, X-ray |
+| **Qure.ai** | Chest, head, lung nodules | X-ray, CT |
+| **NVIDIA / MONAI** | Building your own models, not cleared products | CT, MRI, X-ray |
 
 ### AI Reporting Platforms
 
@@ -108,17 +106,17 @@ Structured reporting automation with AI assistance.
 
 | Platform | Best For | Modality |
 |----------|----------|----------|
-| **RadAI** | CT structured reporting | CT, X-ray |
+| **Rad AI** | Impression and report drafts | Most modalities |
 
-### LLM Platforms
+### LLM and Health Data Platforms
 
-Large language models for medical imaging reasoning and analysis.
+Language models for report analysis, and managed stores for FHIR and DICOM data.
 
 | Platform | Best For | Capabilities |
 |----------|----------|--------------|
-| **MedPaLM** | Medical reasoning | Report analysis, QA |
-| **Google Health** | Multi-modal reasoning | Imaging + EHR |
-| **HealthLake** | FHIR data + ML | Imaging + clinical data |
+| **MedGemma** | Local report analysis | Text and 2D images |
+| **Google Cloud Healthcare API** | DICOM and FHIR storage | Data only |
+| **HealthLake** | FHIR storage | Data only |
 
 ### Public Datasets
 
@@ -227,7 +225,7 @@ docker-compose run cli-tools python tools/clis/dicom_qido.py --help
 3. See [WORKFLOW_EXAMPLES.md](../docs/WORKFLOW_EXAMPLES.md) for dataset preprocessing
 
 ### Analyze Reports with LLM
-1. Read [medpalm-api.md](integrations/medpalm-api.md) for setup
+1. Read [medgemma.md](integrations/medgemma.md) for setup, and Privacy in the llm-radiology-use skill
 2. Use structured_report.py for templating
 3. See [WORKFLOW_EXAMPLES.md](../docs/WORKFLOW_EXAMPLES.md) for LLM integration examples
 
@@ -248,8 +246,8 @@ docker-compose run cli-tools python tools/clis/dicom_qido.py --help
 - epic-radiant.md, cerner-powerchart.md
 
 **AI Platforms:**
-- aidoc.md, nvidia-clara.md, zebra-medical.md, maxq-ai.md, qure-ai.md
-- radai.md, medpalm-api.md, google-health.md, amazon-healthlake.md
+- aidoc.md, nvidia-clara.md, qure-ai.md
+- radai.md, medgemma.md, google-health.md, amazon-healthlake.md
 
 **Datasets:**
 - rsna-data.md, nih-chestxray14.md, physionet-mimic.md
@@ -316,9 +314,9 @@ These tools are referenced by the agent skills:
 |-------|------------|
 | pacs-workflow | orthanc, dcm4chee, dicom_qido, fetch_study |
 | dicom-web-query | dicomweb, ohif, dicom_qido, dicom_wado |
-| ai-detection-pipeline | aidoc, nvidia-clara, zebra-medical, maxq-ai, qure-ai |
+| ai-detection-pipeline | aidoc, nvidia-clara, qure-ai, monai |
 | ai-report-assist | radai |
-| llm-radiology-use | medpalm-api, google-health |
+| llm-radiology-use | medgemma, amazon-healthlake |
 | pubmed-search | pubmed-ncbi, pubmed_search |
 | radiology-metrics | tat_analyzer, radiology_metrics |
 | image-quality-audit | image_qc |

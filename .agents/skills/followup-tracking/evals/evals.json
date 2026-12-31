@@ -35,6 +35,34 @@
         "status": "completed",
         "finding_type": "nodule"
       }
+    },
+    {
+      "id": "incidental-5mm-ground-glass",
+      "input": "Set up follow-up for an incidental 5 mm ground-glass nodule in a 60-year-old with no cancer history",
+      "expected": {
+        "must_include": [
+          "No routine follow-up",
+          "Fleischner 2017"
+        ],
+        "must_not_include": [
+          "CT at 6-12 months",
+          "A Lung-RADS category"
+        ]
+      }
+    },
+    {
+      "id": "screening-lung-rads-4a",
+      "input": "Track follow-up for a Lung-RADS 4A nodule found on screening CT",
+      "expected": {
+        "must_include": [
+          "3-month LDCT",
+          "Lung-RADS version used"
+        ],
+        "must_not_include": [
+          "6-month follow-up",
+          "Fleischner intervals"
+        ]
+      }
     }
   ],
   "criteria": {

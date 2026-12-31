@@ -8,6 +8,13 @@
       "expected_contrast": "Yes"
     },
     {
+      "id": "text-ct-head-without-contrast",
+      "input": "CT head without contrast",
+      "expected_modality": "CT",
+      "expected_body_part": "Head",
+      "expected_contrast": "No"
+    },
+    {
       "id": "text-mri-brain",
       "input": "brain MRI without gadolinium",
       "expected_modality": "MRI",

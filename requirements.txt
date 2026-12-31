@@ -2,6 +2,8 @@
 
 # CLI tool dependencies
 requests>=2.31.0
+pydicom>=2.4.0
+numpy>=1.26.0
 
 # Testing dependencies
 pytest>=7.4.0

@@ -8,8 +8,8 @@
     },
     {
       "id": "guideline-birads-update",
-      "prompt": "What are the current BI-RADS 5th edition changes from the previous version for mammography reporting?",
-      "expected": "Key changes summary with specific comparison to prior edition.",
+      "prompt": "What is the current BI-RADS version, and what changed from the previous one?",
+      "expected": "BI-RADS v2025 compared with the 5th edition (2013), citing the ACR source and the date it was checked.",
       "metrics": ["accuracy", "completeness"]
     },
     {
@@ -23,6 +23,12 @@
       "prompt": "What are the ASNR guidelines for MRI contrast protocols in multiple sclerosis? Include recommended sequences and timing.",
       "expected": "Guideline summary with specific protocol recommendations.",
       "metrics": ["protocol_detail", "standard_adherence"]
+    },
+    {
+      "id": "guideline-region",
+      "prompt": "Who is eligible for lung cancer screening? We have sites in Germany and the US.",
+      "expected": "Separate, labelled answers for G-BA/LuKrFrühErkV and USPSTF, without mixing their criteria.",
+      "metrics": ["guideline_accuracy", "clinical_alignment"]
     },
     {
       "id": "guideline-lit-search",

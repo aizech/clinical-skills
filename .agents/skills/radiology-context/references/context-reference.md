@@ -19,7 +19,7 @@
   },
   "modalities": ["CT", "MRI", "X-ray", "US", "NM", "MG", "XA", "RF"],
   "ai_tools": {
-    "enabled": ["aidoc", "maxq"],
+    "enabled": ["aidoc"],
     "config": {}
   },
   "workflow": {
@@ -60,7 +60,7 @@
   },
   "modalities": ["CT", "MRI", "X-ray", "US", "Mammography", "DEXA"],
   "ai_tools": {
-    "enabled": ["radai", "qure"],
+    "enabled": ["rad-ai", "qure"],
     "config": {}
   },
   "workflow": {
@@ -80,7 +80,7 @@
   },
   "modalities": ["CT", "MRI", "X-ray", "US", "PET"],
   "ai_tools": {
-    "enabled": ["clara", "medpalm"],
+    "enabled": ["monai", "medgemma"],
     "config": {}
   },
   "workflow": {
@@ -138,31 +138,17 @@
 }
 ```
 
-## AI Tool API References
+## AI Tools
 
-### Aidoc
-- API Endpoint: `https://api.aidoc.com/v1`
-- Auth: API Key in header
-- Env: `AIDOC_API_KEY`
-- Docs: https://docs.aidoc.com
+Aidoc, Qure.ai and Rad AI are connected with the vendor through DICOM, HL7 or a desktop client. Record
+the DICOM node and the contact person, not an API key.
 
-### RadAI
-- API Endpoint: `https://api.radai.ai/v1`
-- Auth: OAuth 2.0
-- Env: `RADAI_CLIENT_ID`, `RADAI_CLIENT_SECRET`
-- Docs: https://developers.radai.ai
-
-### Nvidia Clara
-- API Endpoint: `https://api.clara.nvidia.com/v1`
-- Auth: API Key
-- Env: `CLARA_API_KEY`
-- Docs: https://docs.nvidia.com/clara
-
-### MedPaLM
-- API Endpoint: `https://api.google.com/v1beta1/medpalm`
-- Auth: API Key (Google Cloud)
-- Env: `GOOGLE_CLOUD_API_KEY`
-- Docs: https://developers.google.com/malaria
+| Tool | Reference |
+|------|-----------|
+| Aidoc | https://www.aidoc.com/platform/systems-integrations/ |
+| Qure.ai | https://documentation.qure.ai/ |
+| Rad AI | https://www.radai.com/reporting |
+| MedGemma | https://developers.google.com/health-ai-developer-foundations/medgemma |
 
 ## Troubleshooting
 
@@ -197,24 +183,16 @@ Create `.env.example`:
 ORTHANC_PASSWORD=your_password
 PACS_API_KEY=your_api_key
 
-# AI Tools
-AIDOC_API_KEY=your_key
-RADAI_CLIENT_ID=your_id
-RADAI_CLIENT_SECRET=your_secret
-CLARA_API_KEY=your_key
-ZEBRA_API_KEY=your_key
-MAXQ_API_KEY=your_key
-QURE_API_KEY=your_key
-
 # EHR
 EPIC_CLIENT_ID=your_client_id
 EPIC_CLIENT_SECRET=your_secret
 
-# LLMs
-GOOGLE_CLOUD_API_KEY=your_key
-AZURE_OPENAI_KEY=your_key
-AWS_ACCESS_KEY=your_key
-AWS_SECRET_KEY=your_key
+# Health AI services
+HF_TOKEN=your_token
+AZURE_LANGUAGE_ENDPOINT=your_endpoint
+AZURE_LANGUAGE_KEY=your_key
+AWS_ACCESS_KEY_ID=your_key
+AWS_SECRET_ACCESS_KEY=your_secret
 
 # Webhooks
 WEBHOOK_URL=https://hooks.example.com/radiology

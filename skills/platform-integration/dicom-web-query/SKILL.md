@@ -399,10 +399,15 @@ def token_auth_request(url, token):
     return response
 ```
 
+## Privacy
+
+Search parameters such as PatientID end up in URLs and server logs, so use HTTPS and restrict log
+access. Request only the fields you need, store downloads on approved encrypted storage, and delete
+them when the task is done.
+
 ## Related Skills
 
 - **pacs-workflow**: For PACS-specific operations
-- **filesystem-imaging**: For local file handling
 - **radiology-context**: For configuration
 
 ## Examples

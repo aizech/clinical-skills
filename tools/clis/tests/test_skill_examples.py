@@ -31,7 +31,7 @@ def load_examples(skill: str, *names: str) -> tuple[dict, Mock]:
                 re.search(rf"^(def {name}\(|{name} = )", block, re.MULTILINE)
                 for name in names
             ):
-                exec(block, namespace)
+                exec(block, namespace)  # noqa: S102 - intentionally runs skill example code
     missing = [name for name in names if name not in namespace]
     assert not missing, f"{skill} no longer defines {missing}"
     return namespace, requests
@@ -215,3 +215,62 @@ class TestClinicalRules:
         assert not re.search(
             r"stop (eating )?solid food|stop (drinking|all drinks)", text, re.IGNORECASE
         )
+
+
+class TestRepositoryHygiene:
+    SKILLS = sorted(SKILLS_DIR.rglob("SKILL.md"))
+    # Endpoints that were never documented publicly, or belong to discontinued products
+    UNSUPPORTED = (
+        "api.aidoc.com",
+        "api.radai.ai",
+        "api.abba.ai",
+        "api.deeprad.ai",
+        "api.maxq.ai",
+        "api.zebra-med.com",
+        "api.clara.nvidia.com",
+        "api.qure.ai",
+        "medpalm-2",
+        "health.googleapis.com",
+        "search_by_range",
+        "create_fhir_resource",
+        "/text/analytics/v3.1",
+    )
+
+    @pytest.mark.parametrize("path", SKILLS, ids=lambda p: p.parent.name)
+    def test_related_skills_exist(self, path):
+        names = {skill.parent.name for skill in self.SKILLS}
+        related = path.read_text(encoding="utf-8").partition("## Related Skills")[2]
+        referenced = re.findall(r"^- \*\*([a-z0-9-]+)\*\*", related, re.MULTILINE)
+        assert set(referenced) <= names
+
+    def test_no_unsupported_endpoints(self):
+        root = SKILLS_DIR.parent
+        docs = [*SKILLS_DIR.rglob("*.md"), *(root / "tools/integrations").glob("*.md")]
+        found = {
+            (doc.relative_to(root).as_posix(), term)
+            for doc in docs
+            for term in self.UNSUPPORTED
+            if term in doc.read_text(encoding="utf-8")
+        }
+        assert not found
+
+    @pytest.mark.parametrize(
+        "skill",
+        [
+            "ai-assistants/ai-detection-pipeline",
+            "ai-assistants/ai-report-assist",
+            "ai-assistants/llm-radiology-use",
+            "clinical-documentation/radiology-report-analysis",
+            "dataset/dataset-preprocessing",
+            "patient-communication/patient-results-letter",
+            "platform-integration/dicom-web-query",
+            "platform-integration/pacs-workflow",
+        ],
+    )
+    def test_skills_that_handle_patient_data_cover_privacy(self, skill):
+        assert "\n## Privacy\n" in read_skill(skill)
+
+    def test_no_onedrive_conflict_copies(self):
+        root = SKILLS_DIR.parent
+        folders = [SKILLS_DIR, root / "tools", root / ".opencode", root / ".codex"]
+        assert not [path for folder in folders for path in folder.rglob("*-Computer*")]

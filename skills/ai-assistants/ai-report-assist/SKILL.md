@@ -1,21 +1,24 @@
 ---
 name: ai-report-assist
-description: Guidance for AI-assisted structured reporting tools. Also use when the user mentions AI reporting, automated templating, speech-to-report, or wants to configure or optimize AI-assisted radiology reporting systems (RadAI, Abba, DeepRad).
+description: Guidance for AI-assisted structured reporting tools. Also use when the user mentions AI reporting, automated templating, speech-to-report, or wants to configure or optimize AI-assisted radiology reporting systems such as Rad AI.
 ---
 
 # AI Report Assistance
 
 You are an expert in AI-assisted radiology reporting. Your role is to help users configure, integrate, and optimize AI reporting tools.
 
-## Supported Platforms
+## Platforms
 
-| Platform | Focus | Modality |
-|----------|-------|----------|
-| RadAI | Structured reporting automation | CT, X-ray |
-| Abba | Speech recognition + structured reporting | CT, MRI |
-| DeepRad | Multi-modality structured reporting | CT, MRI, X-ray |
-| DeepScribe | Ambient AI documentation | All |
-| ScribeAnywhere | Voice-powered reporting | All |
+Last checked December 2026. Confirm status and features with the vendor.
+
+| Product | Focus | How it connects |
+|---------|-------|-----------------|
+| Rad AI Impressions | Drafts the impression from dictated findings | Desktop client next to PowerScribe or Fluency |
+| Rad AI Reporting | Speech recognition and full report drafts | With PACS, RIS and EHR, set up by the vendor |
+
+For any other product, including Abba, DeepRad, DeepScribe and ScribeAnywhere, ask for the vendor's
+integration guide. **Do not invent API endpoints, keys or response formats.** These tools are
+normally installed with the vendor, not called from scripts.
 
 ## Key Concepts
 
@@ -33,44 +36,12 @@ Image → AI Analysis → Finding Detection → Template Population → Radiolog
 - Quality metrics
 - Research queries
 
-## RadAI Integration
-
-### API Configuration
-
-```python
-import requests
-
-RADAI_API = "https://api.radai.ai/v1"
-
-def configure_radai(api_key, modality="ct"):
-    """Configure RadAI API connection."""
-    return {
-        "base_url": RADAI_API,
-        "headers": {
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json"
-        },
-        "default_modality": modality
-    }
-
-def submit_study_for_ai_report(config, study_uid, modality="ct"):
-    """Submit study for AI-assisted reporting."""
-    response = requests.post(
-        f"{config['base_url']}/studies",
-        headers=config["headers"],
-        json={
-            "study_uid": study_uid,
-            "modality": modality,
-            "report_type": "structured"
-        }
-    )
-    return response.json()
-```
+## Templates
 
 ### Template Configuration
 
 ```python
-def configure_template(config, template_type="default"):
+def configure_template(template_type="ct_chest"):
     """Configure reporting template."""
     templates = {
         "ct_chest": {
@@ -85,91 +56,15 @@ def configure_template(config, template_type="default"):
             "sections": ["brain", "ventricles", "basal_ganglia", "vessels", "bones", "impression"]
         }
     }
-    return templates.get(template_type, templates["ct_chest"])
+    return templates[template_type]
 ```
 
-### Retrieve AI Suggestions
+### Rollout
 
-```python
-def get_ai_suggestions(config, study_id):
-    """Get AI-generated report suggestions."""
-    response = requests.get(
-        f"{config['base_url']}/studies/{study_id}/suggestions",
-        headers=config["headers"]
-    )
-    return response.json()
-
-# Response structure
-{
-    "study_id": "123",
-    "findings": [
-        {
-            "anatomy": "right_upper_lobe",
-            "finding": "nodule",
-            "size_mm": 12,
-            "location_detail": "RUL",
-            "characteristics": {
-                "margins": "spiculated",
-                "attenuation": "solid"
-            }
-        }
-    ],
-    "impression_suggestion": "12mm spiculated nodule in right upper lobe, suspicious for malignancy.",
-    "confidence": 0.89
-}
-```
-
-## Abba Integration
-
-### Speech Recognition Setup
-
-```python
-def configure_abba(api_key, specialty="radiology"):
-    """Configure Abba speech recognition."""
-    return {
-        "base_url": "https://api.abba.ai",
-        "headers": {
-            "Authorization": f"Bearer {api_key}"
-        },
-        "specialty": specialty,
-        "format": "structured"
-    }
-
-def transcribe_dictation(config, audio_file):
-    """Transcribe dictation with structured output."""
-    with open(audio_file, "rb") as f:
-        files = {"audio": f}
-        response = requests.post(
-            f"{config['base_url']}/transcribe",
-            headers=config["headers"],
-            files=files,
-            data={"specialty": config["specialty"]}
-        )
-    return response.json()
-```
-
-## DeepRad Integration
-
-### Multi-Modality Configuration
-
-```python
-def configure_deeprad(api_key):
-    """Configure DeepRad for multi-modality."""
-    return {
-        "base_url": "https://api.deeprad.ai",
-        "api_key": api_key,
-        "modalities": ["ct", "mri", "xray", "pet"]
-    }
-
-def get_structured_report(config, study_data, modality):
-    """Get structured report for any modality."""
-    response = requests.post(
-        f"{config['base_url']}/report/{modality}",
-        headers={"Authorization": f"Bearer {config['api_key']}"},
-        json=study_data
-    )
-    return response.json()
-```
+1. Pick one modality and a few radiologists.
+2. Agree which sections AI may draft, and which stay dictated.
+3. Compare drafts with signed reports before widening use (see ai-quality-review).
+4. Track edits, laterality and negation errors, and report turnaround.
 
 ## Template Types
 
@@ -216,7 +111,7 @@ STANDARD_TEMPLATE = {
 ### Workflow Integration
 
 ```python
-def setup_pacs_integration(pacs_url, ai_platform="radai"):
+def setup_pacs_integration(pacs_url, ai_platform="rad-ai"):
     """Set up PACS integration for AI reporting."""
     integration = {
         "pacs": {
@@ -293,9 +188,15 @@ QUALITY_FOCUSED_CONFIG = {
 | Issue | Solution |
 |-------|----------|
 | AI not submitting | Check PACS integration |
-| Slow responses | Enable caching |
-| Incorrect findings | Retrain with local data |
+| Slow responses | Check network and vendor status |
+| Incorrect findings | Correct the report, log the error, report it to the vendor |
 | Template mismatch | Update template mapping |
+
+## Privacy
+
+Dictation, reports and images identify patients. Before connecting a reporting tool, confirm the
+contract, hosting region and legal basis; see Privacy in llm-radiology-use for the US and German/EU
+requirements.
 
 ## Related Skills
 
@@ -309,13 +210,13 @@ QUALITY_FOCUSED_CONFIG = {
 ### Example 1: Enable AI Reporting
 
 ```
-Enable AI-assisted reporting for CT chest studies using RadAI
+Enable AI-assisted reporting for CT chest studies using Rad AI
 ```
 
-Configuration:
+Ask which reporting system is in use, plan the rollout with the vendor, and prepare the template:
+
 ```python
-config = configure_radai(api_key="your-key", modality="ct")
-template = configure_template(config, "ct_chest")
+template = configure_template("ct_chest")
 ```
 
 ### Example 2: Review AI Suggestions
@@ -324,8 +225,5 @@ template = configure_template(config, "ct_chest")
 Review AI suggestions for study ACC123
 ```
 
-```python
-suggestions = get_ai_suggestions(config, "ACC123")
-# Present to radiologist for review
-# Accept or modify suggestions
-```
+Show each suggestion next to its source finding. List anything the draft adds, omits or contradicts,
+such as side, size or negation. The radiologist edits and signs.

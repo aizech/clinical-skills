@@ -21,25 +21,29 @@ export AWS_DEFAULT_REGION=us-east-1
 
 ## Key Operations
 
-### ImagingStudy FHIR Resource
-```bash
-# Create ImagingStudy
-aws healthlake create-imaging-study \
-  --datastore-id $DATSTORE_ID \
-  --imaging-study '{"resourceType": "ImagingStudy", ...}'
+The AWS CLI and SDKs manage data stores only. FHIR resources use the REST endpoint, signed with SigV4.
 
-# Get ImagingStudy
-aws healthlake get-imaging-study \
-  --datastore-id $DATASTORE_ID \
-  --imaging-study-id $STUDY_ID
-```
-
-### Patient Search
 ```bash
-aws healthlake search \
-  --datastore-id $DATASTORE_ID \
-  --search-type Patient \
-  --filter '{"filters": [{"operator": "DATE_GE", "values": ["2024-01-01"]}]}'
+BASE="https://healthlake.$AWS_DEFAULT_REGION.amazonaws.com/datastore/$HEALTHLAKE_DATASTORE_ID/r4"
+
+# Data store status
+aws healthlake describe-fhir-datastore --datastore-id "$HEALTHLAKE_DATASTORE_ID"
+
+# Create an ImagingStudy
+curl -X POST "$BASE/ImagingStudy" \
+  --aws-sigv4 "aws:amz:$AWS_DEFAULT_REGION:healthlake" \
+  --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+  --header "x-amz-security-token: $AWS_SESSION_TOKEN" \
+  --header "Content-Type: application/json" \
+  --data @imaging-study.json
+
+# Search with POST, so patient identifiers stay out of the URL
+curl -X POST "$BASE/ImagingStudy/_search" \
+  --aws-sigv4 "aws:amz:$AWS_DEFAULT_REGION:healthlake" \
+  --user "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+  --header "x-amz-security-token: $AWS_SESSION_TOKEN" \
+  --header "Content-Type: application/x-www-form-urlencoded" \
+  --data "subject=Patient/$PATIENT_ID"
 ```
 
 ### Analytics with Athena
@@ -69,9 +73,8 @@ aws sagemaker create-endpoint \
 
 ## Compliance
 
-- HIPAA eligible
-- SOC 2 Type II
-- HITRUST CSF certified
+HIPAA eligible, which still requires a business associate agreement with AWS. Check current attestations
+in AWS Artifact. For Germany and the EU, see Privacy in the llm-radiology-use skill.
 
 ## Rate Limits
 
@@ -82,7 +85,7 @@ Varies by AWS service. Standard AWS limits apply.
 ```json
 {
   "name": "amazon_healthlake",
-  "description": "AWS HIPAA-compliant healthcare data and imaging analytics",
+  "description": "AWS FHIR data store for healthcare data",
   "category": "ai_platform",
   "endpoints": ["fhir", "s3_storage", "athena", "sagemaker"]
 }
