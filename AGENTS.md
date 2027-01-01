@@ -10,7 +10,7 @@ Guidelines for AI agents working in this repository. For contributing guidelines
 - **Focus**: Radiological Analytics
 - **License**: MIT
 - **Version**: 1.1.0 (2026-12-31)
-- **Status**: 26 skills, 29 integration docs, 12 CLI tools, 159 tests
+- **Status**: 26 skills, 31 integration docs, 12 CLI tools, 159 tests
 
 ## Repository Structure
 
@@ -32,7 +32,7 @@ clinical-skills/
 │   ├── integrations/     # 30+ platform integration docs
 │   ├── clis/            # 12 Python CLI tools
 │   │   ├── shared/      # Shared utilities (base_cli, api_client, json_formatter)
-│   │   └── tests/       # Comprehensive test suite (85 tests)
+│   │   └── tests/       # Comprehensive test suite (159 tests)
 ├── docs/                 # Development documentation
 │   ├── DEVELOPMENT.md
 │   ├── TROUBLESHOOTING.md
