@@ -287,7 +287,7 @@ The repository includes **12 command-line tools** for DICOM operations, metrics,
 
 **Features:**
 
-- Comprehensive test suite (85 tests: 78 unit + 7 integration)
+- Comprehensive test suite (159 tests, including regression tests for the clinical rules and code examples in the skills)
 - Shared utilities module for common functionality
 - Docker support for consistent environments
 - See `docs/CLI_API.md` for complete API documentation
@@ -295,7 +295,7 @@ The repository includes **12 command-line tools** for DICOM operations, metrics,
 
 ## Integration Registry
 
-Browse **30+ integration docs** covering PACS, EHR, AI platforms, datasets, and standards:
+Browse **31 integration docs** covering PACS, EHR, AI platforms, datasets, and standards:
 
 | Category | Integrations |
 |----------|--------------|

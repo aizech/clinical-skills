@@ -9,7 +9,7 @@ Quick reference for AI agents to discover clinical imaging tools, AI platforms, 
 3. **Read integration guides** - Detailed setup and common operations in `integrations/`
 4. **Use CLI tools** - Python-based CLIs for imaging operations (see CLI Tools section)
 5. **Check documentation** - See Documentation section for development guides and workflows
-6. **Review tests** - Comprehensive test suite for CLI tools (85 tests)
+6. **Review tests** - Comprehensive test suite for CLI tools (159 tests)
 
 ---
 
@@ -154,7 +154,7 @@ Python-based CLIs for clinical imaging operations.
 
 | CLI | Purpose | Category | Tests |
 |-----|---------|----------|-------|
-| [dicom_qido.py](clis/dicom_qido.py) | QIDO-RS search | DICOM | 10 |
+| [dicom_qido.py](clis/dicom_qido.py) | QIDO-RS search | DICOM | 9 |
 | [dicom_wado.py](clis/dicom_wado.py) | WADO-RS retrieve | DICOM | - |
 | [fetch_study.py](clis/fetch_study.py) | Full study download | PACS | - |
 | [dicom_anonymizer.py](clis/dicom_anonymizer.py) | PHI removal | Compliance | - |
@@ -162,12 +162,12 @@ Python-based CLIs for clinical imaging operations.
 | [image_qc.py](clis/image_qc.py) | Image quality metrics | QC | 23 |
 | [tat_analyzer.py](clis/tat_analyzer.py) | Turnaround time analysis | Metrics | - |
 | [radiology_metrics.py](clis/radiology_metrics.py) | Productivity metrics | Metrics | 16 |
-| [pubmed_search.py](clis/pubmed_search.py) | Literature search | Research | 14 |
+| [pubmed_search.py](clis/pubmed_search.py) | Literature search | Research | 15 |
 | [dataset_downloader.py](clis/dataset_downloader.py) | Dataset access guide | Dataset | - |
 | [structured_report.py](clis/structured_report.py) | Report templating | Documentation | - |
 | [trial_matcher.py](clis/trial_matcher.py) | Clinical trial matching | Research | - |
 
-**Total: 12 CLI tools, 78 unit tests, 7 integration tests (85 total)**
+**Total: 12 CLI tools, 159 tests** (78 unit, 7 integration, 74 regression tests for the rules and code examples in the skills)
 
 ### Shared Utilities
 
@@ -325,4 +325,4 @@ These tools are referenced by the agent skills:
 
 ---
 
-**Total: 30 integration docs, 12 CLI tools, 85 tests, 6 documentation files, 5 GitHub Actions workflows**
+**Total: 31 integration docs, 12 CLI tools, 159 tests, 6 documentation files, 5 GitHub Actions workflows**
