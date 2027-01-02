@@ -18,6 +18,7 @@ env/
 *.log
 .pytest_cache/
 .coverage
+coverage.xml
 htmlcov/
 *.egg-info/
 dist/
